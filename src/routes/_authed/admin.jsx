@@ -43,7 +43,7 @@ function AdminPage() {
             <div>
               <h2 className="font-display text-2xl text-foreground">Categorías y nominados</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Cuatro nominados por categoría. Toca una categoría para ver su lista.
+                De dos a cuatro nominados por categoría. Toca una categoría para ver su lista.
               </p>
             </div>
             <CategoryDialog nextOrder={categories.length} />

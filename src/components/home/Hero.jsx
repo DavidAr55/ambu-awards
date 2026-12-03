@@ -39,7 +39,7 @@ export default function Hero({ eventDate, tagline, stats = [] }) {
           <Ornament className="mt-8" />
           <p className="mx-auto mt-7 max-w-xl text-balance text-base leading-relaxed text-muted-foreground sm:text-lg">
             {tagline ||
-              "La Academia de las PUTAs (Partido de Unión de Trabajadores de la AMBU) se reúne por primera vez para honrar la máxima llevadera para que no se aguanten. Cuatro nominados por categoría, un voto por persona."}
+              "La Academia de las PUTAs (Partido de Unión de Trabajadores de la AMBU) se reúne por primera vez para honrar la máxima llevadera para que no se aguanten. De dos a cuatro nominados por categoría, un voto por persona."}
           </p>
         </motion.div>
 

@@ -6,8 +6,10 @@ import { deleteCategory as deleteCategoryFn, deleteNominee as deleteNomineeFn } 
 import { Button } from "@/components/ui/button";
 import NomineeAvatar from "@/components/nominee/NomineeAvatar";
 import { cn } from "@/lib/utils";
+import { MAX_NOMINEES, MIN_NOMINEES } from "@/lib/nominees";
 import CategoryDialog from "./CategoryDialog";
 import NomineeDialog from "./NomineeDialog";
+import AddNomineesDialog from "./AddNomineesDialog";
 import ConfirmDelete from "./ConfirmDelete";
 
 export default function CategoryRow({ category }) {
@@ -51,7 +53,8 @@ export default function CategoryRow({ category }) {
           <span className="min-w-0 flex-1">
             <span className="block truncate font-display text-lg text-foreground">{category.title}</span>
             <span className="block text-sm text-muted-foreground">
-              {category.nominees.length} de 4 nominados
+              {category.nominees.length} nominado{category.nominees.length === 1 ? "" : "s"}
+              {category.nominees.length < MIN_NOMINEES && ` — faltan para el mínimo de ${MIN_NOMINEES}`}
             </span>
           </span>
           <ChevronDown
@@ -94,7 +97,6 @@ export default function CategoryRow({ category }) {
                   )}
                 </div>
                 <NomineeDialog
-                  categoryId={category.id}
                   nominee={nominee}
                   trigger={
                     <Button variant="ghost" size="icon" aria-label="Editar nominado">
@@ -107,7 +109,12 @@ export default function CategoryRow({ category }) {
                   description="También se borran los votos que recibió."
                   onConfirm={() => deleteNominee(nominee)}
                 >
-                  <Button variant="ghost" size="icon" aria-label="Eliminar nominado">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Eliminar nominado"
+                    disabled={category.nominees.length <= MIN_NOMINEES}
+                  >
                     <Trash2 className="h-3.5 w-3.5 text-destructive" />
                   </Button>
                 </ConfirmDelete>
@@ -119,14 +126,17 @@ export default function CategoryRow({ category }) {
           </div>
 
           <div className="mt-4">
-            <NomineeDialog
-              categoryId={category.id}
-              nominees={category.nominees}
-              nextOrder={category.nominees.length}
+            {category.nominees.length === MIN_NOMINEES && (
+              <p className="mb-3 text-sm text-muted-foreground">
+                El mínimo son {MIN_NOMINEES}: para cambiar a alguien, agrega primero a otra persona.
+              </p>
+            )}
+            <AddNomineesDialog
+              category={category}
               trigger={
-                <Button variant="outline" size="sm" disabled={category.nominees.length >= 4}>
+                <Button variant="outline" size="sm" disabled={category.nominees.length >= MAX_NOMINEES}>
                   <Plus className="mr-2 h-3.5 w-3.5" />
-                  Agregar nominado
+                  Agregar nominados
                 </Button>
               }
             />

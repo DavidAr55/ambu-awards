@@ -1,7 +1,7 @@
 const STEPS = [
   {
     title: "Se nominan",
-    text: "Cada categoría recibe cuatro nombres. Los propone la organización y quedan en la boleta.",
+    text: "Cada categoría recibe de dos a cuatro nombres. Los propone la organización y quedan en la boleta.",
   },
   {
     title: "Se vota",

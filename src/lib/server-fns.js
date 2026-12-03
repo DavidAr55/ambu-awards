@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseStatus } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { api } from "@/lib/api.server";
+import { MAX_NOMINEES } from "@/lib/nominees";
 import { clearToken, getToken, storeToken } from "@/lib/session.server";
 
 // Ids are interpolated into API paths, so only well-formed UUIDs are accepted.
@@ -84,6 +85,16 @@ export const saveCeremony = createServerFn({ method: "POST" })
   )
   .handler(({ data }) => api("/admin/ceremony", { method: "PUT", body: data }));
 
+// A person being nominated.
+const newNominee = z.object({
+  userId: z.number().int(),
+  reason: z.string().max(180),
+  photoUrl: z.string().max(300_000),
+});
+const newNominees = z.array(newNominee).max(MAX_NOMINEES);
+
+const toApiNominee = ({ userId, reason, photoUrl }) => ({ user_id: userId, reason, photo_url: photoUrl });
+
 export const saveCategory = createServerFn({ method: "POST" })
   .validator(
     z.object({
@@ -92,34 +103,29 @@ export const saveCategory = createServerFn({ method: "POST" })
       emoji: z.string().max(8),
       description: z.string().max(180),
       order: z.number(),
+      // Only used when creating: the category and its nominees are saved together.
+      nominees: newNominees.optional(),
     }),
   )
   .handler(({ data }) => {
-    const { id: categoryId, ...fields } = data;
-    return save("categories", categoryId, fields);
+    const { id: categoryId, nominees = [], ...fields } = data;
+    return save("categories", categoryId, categoryId ? fields : { ...fields, nominees: nominees.map(toApiNominee) });
   });
 
 export const deleteCategory = createServerFn({ method: "POST" })
   .validator(z.object({ id }))
   .handler(({ data }) => remove("categories", data.id));
 
-export const saveNominee = createServerFn({ method: "POST" })
-  .validator(
-    z.object({
-      id: id.optional(),
-      categoryId: id.optional(),
-      userId: z.number().int().optional(),
-      reason: z.string().max(180),
-      photoUrl: z.string().max(300_000),
-      order: z.number().optional(),
-    }),
-  )
-  .handler(({ data }) => {
-    const fields = { reason: data.reason, photo_url: data.photoUrl };
-    // Person, category and position are set on creation only; editing keeps them.
-    if (data.id) return save("nominees", data.id, fields);
-    return save("nominees", null, { ...fields, category_id: data.categoryId, user_id: data.userId, order: data.order ?? 0 });
-  });
+export const addNominees = createServerFn({ method: "POST" })
+  .validator(z.object({ categoryId: id, nominees: newNominees.min(1) }))
+  .handler(({ data }) =>
+    save("nominees", null, { category_id: data.categoryId, nominees: data.nominees.map(toApiNominee) }),
+  );
+
+// Person, category and position are set when nominating; editing keeps them.
+export const updateNominee = createServerFn({ method: "POST" })
+  .validator(z.object({ id, reason: z.string().max(180), photoUrl: z.string().max(300_000) }))
+  .handler(({ data }) => save("nominees", data.id, { reason: data.reason, photo_url: data.photoUrl }));
 
 export const deleteNominee = createServerFn({ method: "POST" })
   .validator(z.object({ id }))

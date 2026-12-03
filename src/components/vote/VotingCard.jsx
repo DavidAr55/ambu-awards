@@ -1,10 +1,23 @@
 import { Link } from "@tanstack/react-router";
 import NomineeOption from "@/components/vote/NomineeOption";
 import useIsNominee from "@/hooks/useIsNominee";
+import { MIN_NOMINEES } from "@/lib/nominees";
 
 export default function VotingCard({ category, selectedId, onVote, pending, votingOpen }) {
-  const missing = 4 - (category.nominees?.length || 0);
+  const ready = category.nominees.length >= MIN_NOMINEES;
   const isNominee = useIsNominee(category);
+
+  // A closed ballot is announced on every card, whatever else applies to it.
+  const status = () => {
+    if (pending) return "Guardando…";
+    if (!votingOpen) {
+      if (isNominee) return "Votación cerrada · estás nominado aquí";
+      return selectedId ? "Votación cerrada · tu voto quedó registrado" : "Votación cerrada";
+    }
+    if (isNominee) return "Estás nominado aquí: no puedes votar";
+    if (selectedId) return <span className="text-crimson">Voto registrado</span>;
+    return ready ? "Marca a tu favorito" : "Faltan nominados para poder votar";
+  };
 
   return (
     <article className="frame-ivory relative bg-ivory p-7 text-ivory-foreground sm:p-8">
@@ -39,7 +52,7 @@ export default function VotingCard({ category, selectedId, onVote, pending, voti
             nominee={nominee}
             selected={!isNominee && selectedId === nominee.id}
             pending={pending}
-            disabled={!votingOpen || isNominee}
+            disabled={!votingOpen || isNominee || !ready}
             onSelect={() => onVote(category.id, nominee.id)}
           />
         ))}
@@ -51,21 +64,7 @@ export default function VotingCard({ category, selectedId, onVote, pending, voti
       </div>
 
       <p className="mt-4 min-h-[1.5rem] font-display text-base italic text-ivory-foreground/70" aria-live="polite">
-        {pending ? (
-          "Guardando…"
-        ) : isNominee ? (
-          "Estás nominado aquí: no puedes votar"
-        ) : selectedId ? (
-          <span className="text-crimson">Voto registrado</span>
-        ) : votingOpen ? (
-          missing > 0 ? (
-            `Faltan ${missing} nominado${missing === 1 ? "" : "s"}`
-          ) : (
-            "Marca a tu favorito"
-          )
-        ) : (
-          "Votación cerrada"
-        )}
+        {status()}
       </p>
     </article>
   );

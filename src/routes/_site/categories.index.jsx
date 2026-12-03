@@ -23,7 +23,7 @@ function CategoriesPage() {
       <PageHeader
         kicker="La boleta"
         title="Categorías"
-        subtitle="Cuatro nominados por categoría, un voto por persona. Puedes cambiar tu elección cuantas veces quieras hasta que se abran los sobres."
+        subtitle="De dos a cuatro nominados por categoría, un voto por persona. Puedes cambiar tu elección cuantas veces quieras hasta que se abran los sobres."
       />
       <VotingBoard categories={categories} votingOpen={votingOpen} />
     </>

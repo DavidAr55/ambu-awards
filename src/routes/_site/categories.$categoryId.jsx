@@ -6,9 +6,11 @@ import useCastVote from "@/hooks/useCastVote";
 import useIsNominee from "@/hooks/useIsNominee";
 import Ornament from "@/components/site/Ornament";
 import NomineeSpotlight from "@/components/vote/NomineeSpotlight";
-import NomineeDialog from "@/components/admin/NomineeDialog";
+import AddNomineesDialog from "@/components/admin/AddNomineesDialog";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
+import { cn } from "@/lib/utils";
+import { MAX_NOMINEES, MIN_NOMINEES } from "@/lib/nominees";
 
 export const Route = createFileRoute("/_site/categories/$categoryId")({
   head: ({ loaderData }) => ({
@@ -43,7 +45,8 @@ function CategoryDetailPage() {
   }
 
   const votingOpen = board.ceremony?.voting_open !== false;
-  const missing = 4 - category.nominees.length;
+  const count = category.nominees.length;
+  const ready = count >= MIN_NOMINEES;
 
   return (
     <>
@@ -76,10 +79,17 @@ function CategoryDetailPage() {
       <div className="mx-auto max-w-5xl px-6 py-14 md:py-16">
         {isNominee && (
           <p className="mb-8 border border-primary/30 bg-primary/5 px-4 py-3 text-center font-display text-lg italic text-primary">
-            Estás nominado en esta categoría, así que aquí no puedes votar.
+            Estás nominado en esta categoría, así que aquí no puedes votar.{!votingOpen && " La votación está cerrada."}
           </p>
         )}
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div
+          className={cn(
+            "mx-auto grid gap-5 sm:grid-cols-2",
+            count <= 2 && "max-w-xl",
+            count === 3 && "max-w-3xl lg:grid-cols-3",
+            count >= 4 && "lg:grid-cols-4",
+          )}
+        >
           {category.nominees.map((nominee) => (
             <NomineeSpotlight
               key={nominee.id}
@@ -87,22 +97,25 @@ function CategoryDetailPage() {
               selected={!isNominee && votes[category.id] === nominee.id}
               pending={pendingCategory === category.id}
               votingOpen={votingOpen}
+              ready={ready}
               isNominee={isNominee}
               onVote={() => cast(category.id, nominee.id)}
             />
           ))}
         </div>
 
-        {missing > 0 && (
+        {count < MAX_NOMINEES && (!ready || user?.role === "admin") && (
           <div className="mt-12 flex flex-col items-center gap-4 border-t border-primary/25 pt-10 text-center">
-            <p className="font-display text-lg italic text-muted-foreground">
-              Faltan {missing} nominado{missing === 1 ? "" : "s"} por definir
-            </p>
+            {!ready && (
+              <p className="font-display text-lg italic text-muted-foreground">
+                Faltan nominados: se necesitan al menos {MIN_NOMINEES} para votar
+              </p>
+            )}
             {user?.role === "admin" && (
-              <NomineeDialog
-                categoryId={category.id}
-                nominees={category.nominees}
-                nextOrder={category.nominees.length}
+              <AddNomineesDialog
+                // Keyed so the selection never carries over to another category.
+                key={category.id}
+                category={category}
                 trigger={<Button variant="outline">Nominar a alguien</Button>}
               />
             )}
