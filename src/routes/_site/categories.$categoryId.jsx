@@ -3,9 +3,12 @@ import { ArrowLeft } from "lucide-react";
 import { getBoard } from "@/lib/server-fns";
 import useMyVotes from "@/hooks/useMyVotes";
 import useCastVote from "@/hooks/useCastVote";
+import useIsNominee from "@/hooks/useIsNominee";
 import Ornament from "@/components/site/Ornament";
 import NomineeSpotlight from "@/components/vote/NomineeSpotlight";
-import NominateDialog from "@/components/vote/NominateDialog";
+import NomineeDialog from "@/components/admin/NomineeDialog";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/AuthContext";
 
 export const Route = createFileRoute("/_site/categories/$categoryId")({
   head: ({ loaderData }) => ({
@@ -22,6 +25,8 @@ export const Route = createFileRoute("/_site/categories/$categoryId")({
 function CategoryDetailPage() {
   const { board, category } = Route.useLoaderData();
   const { votes, setVotes } = useMyVotes();
+  const isNominee = useIsNominee(category);
+  const { user } = useAuth();
   const { cast, pendingCategory } = useCastVote((categoryId, nomineeId) =>
     setVotes((previous) => ({ ...previous, [categoryId]: nomineeId })),
   );
@@ -69,14 +74,20 @@ function CategoryDetailPage() {
       </section>
 
       <div className="mx-auto max-w-5xl px-6 py-14 md:py-16">
+        {isNominee && (
+          <p className="mb-8 border border-primary/30 bg-primary/5 px-4 py-3 text-center font-display text-lg italic text-primary">
+            Estás nominado en esta categoría, así que aquí no puedes votar.
+          </p>
+        )}
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {category.nominees.map((nominee) => (
             <NomineeSpotlight
               key={nominee.id}
               nominee={nominee}
-              selected={votes[category.id] === nominee.id}
+              selected={!isNominee && votes[category.id] === nominee.id}
               pending={pendingCategory === category.id}
               votingOpen={votingOpen}
+              isNominee={isNominee}
               onVote={() => cast(category.id, nominee.id)}
             />
           ))}
@@ -87,7 +98,14 @@ function CategoryDetailPage() {
             <p className="font-display text-lg italic text-muted-foreground">
               Faltan {missing} nominado{missing === 1 ? "" : "s"} por definir
             </p>
-            <NominateDialog categoryId={category.id} disabled={!votingOpen} />
+            {user?.role === "admin" && (
+              <NomineeDialog
+                categoryId={category.id}
+                nominees={category.nominees}
+                nextOrder={category.nominees.length}
+                trigger={<Button variant="outline">Nominar a alguien</Button>}
+              />
+            )}
           </div>
         )}
       </div>

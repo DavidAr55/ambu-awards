@@ -1,11 +1,9 @@
-import { Link } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { returnToSearch } from "@/lib/authReturnTo";
 
-// Small pieces the auth pages share. They are styled for the ivory card from AuthLayout.
+// Small pieces of the sign-in page. They are styled for the ivory card from AuthLayout.
 
 export function AuthError({ children }) {
   if (!children) return null;
@@ -52,14 +50,5 @@ export function SubmitButton({ busy, busyLabel, children, ...props }) {
         children
       )}
     </Button>
-  );
-}
-
-// A link between auth screens that carries the way back (?returnTo=) along.
-export function AuthLink({ to, returnTo, className = "font-medium text-crimson underline-offset-4 hover:underline", children }) {
-  return (
-    <Link to={to} search={returnToSearch(returnTo)} className={className}>
-      {children}
-    </Link>
   );
 }

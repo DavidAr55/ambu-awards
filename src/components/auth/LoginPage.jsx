@@ -1,15 +1,14 @@
-import { Lock, Mail } from "lucide-react";
+import { IdCard } from "lucide-react";
 import { useState } from "react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
-import { AuthError, AuthField, AuthLink, SubmitButton } from "@/components/auth/parts";
+import { AuthError, AuthField, SubmitButton } from "@/components/auth/parts";
 import { safeReturnTo } from "@/lib/authReturnTo";
 import { login } from "@/lib/server-fns";
 
 // The /login page. ?returnTo= is where the visitor goes after signing in.
 export function LoginPage() {
   const returnTo = safeReturnTo();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [employeeNumber, setEmployeeNumber] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -18,52 +17,37 @@ export function LoginPage() {
     setError("");
     setBusy(true);
     try {
-      await login({ data: { email, password } });
+      await login({ data: { employeeNumber } });
       // A hard redirect: the app re-initializes with the new session.
       window.location.href = returnTo;
     } catch (err) {
-      setError(err.message || "Correo o contraseña incorrectos");
+      setError(err.message || "No se pudo entrar");
       setBusy(false);
     }
   }
 
   return (
-    <AuthLayout title="Bienvenido de vuelta" subtitle="Entra para votar y nominar">
+    <AuthLayout title="Bienvenido" subtitle="Entra para votar y nominar">
       <AuthError>{error}</AuthError>
       <form onSubmit={submit} className="space-y-5">
         <AuthField
-          id="login-email"
-          label="Correo"
-          icon={Mail}
-          type="email"
-          autoComplete="email"
+          id="login-employee-number"
+          label="Número de empleado"
+          icon={IdCard}
+          inputMode="numeric"
+          pattern="[0-9]*"
+          maxLength={10}
+          autoComplete="username"
           autoFocus
-          placeholder="tu@correo.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <AuthField
-          id="login-password"
-          label="Contraseña"
-          icon={Lock}
-          type="password"
-          autoComplete="current-password"
-          placeholder="••••••••"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Ej. 1234"
+          value={employeeNumber}
+          onChange={(e) => setEmployeeNumber(e.target.value.replace(/\D/g, ""))}
           required
         />
         <SubmitButton busy={busy} busyLabel="Entrando…">
           Entrar
         </SubmitButton>
       </form>
-      <p className="mt-6 text-center text-[15px] text-ivory-foreground/70">
-        ¿No tienes cuenta?{" "}
-        <AuthLink to="/register" returnTo={returnTo}>
-          Crea una
-        </AuthLink>
-      </p>
     </AuthLayout>
   );
 }

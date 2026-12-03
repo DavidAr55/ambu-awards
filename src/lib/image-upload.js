@@ -1,5 +1,5 @@
 // Reads an image file, downscales it and returns a small JPEG data URL.
-// Mock replacement for a file-storage service: the photo is stored inline with the nominee.
+// There is no file storage: the photo is stored inline with the nominee.
 export function imageFileToDataUrl(file, maxSize = 400) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

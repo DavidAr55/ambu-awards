@@ -47,7 +47,7 @@ export default function SiteHeader() {
           ) : user ? (
             <div className="hidden items-center gap-3 md:flex">
               <span className="max-w-[9rem] truncate text-xs text-muted-foreground">
-                {user.full_name?.split(" ")[0] || user.email}
+                {user.full_name?.split(" ")[0]}
               </span>
               <Button variant="ghost" size="sm" onClick={() => logout()}>
                 Salir

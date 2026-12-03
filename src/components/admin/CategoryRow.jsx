@@ -121,6 +121,7 @@ export default function CategoryRow({ category }) {
           <div className="mt-4">
             <NomineeDialog
               categoryId={category.id}
+              nominees={category.nominees}
               nextOrder={category.nominees.length}
               trigger={
                 <Button variant="outline" size="sm" disabled={category.nominees.length >= 4}>

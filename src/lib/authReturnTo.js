@@ -5,7 +5,7 @@
 // so the resolved path must start with exactly one "/" and contain no backslash.
 //
 // An auth page is never a destination: it would just loop.
-const AUTH_PAGES = new Set(["/login", "/register"]);
+const AUTH_PAGES = new Set(["/login"]);
 
 export function safeReturnTo(search) {
   if (typeof window === "undefined") return "/";

@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Loader2, Upload } from "lucide-react";
 import { imageFileToDataUrl } from "@/lib/image-upload";
 import { saveNominee } from "@/lib/server-fns";
+import UserSelect from "@/components/nominee/UserSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,13 +17,13 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-export default function NomineeDialog({ categoryId, nominee, nextOrder = 0, trigger }) {
+export default function NomineeDialog({ categoryId, nominee, nominees, nextOrder = 0, trigger }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [form, setForm] = useState({
-    name: nominee?.name || "",
+    userId: null,
     reason: nominee?.reason || "",
     photo_url: nominee?.photo_url || "",
   });
@@ -45,10 +46,12 @@ export default function NomineeDialog({ categoryId, nominee, nextOrder = 0, trig
 
   const save = async (event) => {
     event.preventDefault();
-    if (!form.name.trim()) return;
+    if (!nominee?.id && !form.userId) {
+      toast.error("Elige a quién nominar");
+      return;
+    }
     setSaving(true);
     const payload = {
-      name: form.name.trim(),
       reason: form.reason,
       photo_url: form.photo_url,
     };
@@ -57,7 +60,7 @@ export default function NomineeDialog({ categoryId, nominee, nextOrder = 0, trig
         data: {
           id: nominee?.id,
           categoryId,
-          name: payload.name,
+          userId: form.userId ?? undefined,
           reason: payload.reason,
           photoUrl: payload.photo_url,
           order: nextOrder,
@@ -65,6 +68,7 @@ export default function NomineeDialog({ categoryId, nominee, nextOrder = 0, trig
       });
       toast.success(nominee?.id ? "Nominado actualizado" : "Nominado agregado");
       setOpen(false);
+      if (!nominee?.id) setForm({ userId: null, reason: "", photo_url: "" });
       router.invalidate();
     } catch (error) {
       toast.error(error?.message || "No se pudo guardar");
@@ -86,8 +90,17 @@ export default function NomineeDialog({ categoryId, nominee, nextOrder = 0, trig
         </DialogHeader>
         <form onSubmit={save} className="mt-2 space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="nom-name">Nombre</Label>
-            <Input id="nom-name" value={form.name} onChange={set("name")} maxLength={60} required />
+            <Label htmlFor="nom-user">Persona</Label>
+            {nominee?.id ? (
+              <p className="text-[15px] text-foreground">{nominee.name}</p>
+            ) : (
+              <UserSelect
+                id="nom-user"
+                value={form.userId}
+                onChange={(userId) => setForm((previous) => ({ ...previous, userId }))}
+                nominees={nominees}
+              />
+            )}
           </div>
           <div className="space-y-2">
             <Label htmlFor="nom-reason">Razón</Label>

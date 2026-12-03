@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import NomineeOption from "@/components/vote/NomineeOption";
+import useIsNominee from "@/hooks/useIsNominee";
 
 export default function VotingCard({ category, selectedId, onVote, pending, votingOpen }) {
   const missing = 4 - (category.nominees?.length || 0);
+  const isNominee = useIsNominee(category);
 
   return (
     <article className="frame-ivory relative bg-ivory p-7 text-ivory-foreground sm:p-8">
@@ -35,9 +37,9 @@ export default function VotingCard({ category, selectedId, onVote, pending, voti
           <NomineeOption
             key={nominee.id}
             nominee={nominee}
-            selected={selectedId === nominee.id}
+            selected={!isNominee && selectedId === nominee.id}
             pending={pending}
-            disabled={!votingOpen}
+            disabled={!votingOpen || isNominee}
             onSelect={() => onVote(category.id, nominee.id)}
           />
         ))}
@@ -51,6 +53,8 @@ export default function VotingCard({ category, selectedId, onVote, pending, voti
       <p className="mt-4 min-h-[1.5rem] font-display text-base italic text-ivory-foreground/70" aria-live="polite">
         {pending ? (
           "Guardando…"
+        ) : isNominee ? (
+          "Estás nominado aquí: no puedes votar"
         ) : selectedId ? (
           <span className="text-crimson">Voto registrado</span>
         ) : votingOpen ? (

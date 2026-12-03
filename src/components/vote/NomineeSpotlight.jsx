@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import NomineeAvatar from "@/components/nominee/NomineeAvatar";
 import { cn } from "@/lib/utils";
 
-export default function NomineeSpotlight({ nominee, selected, pending, votingOpen, onVote }) {
+export default function NomineeSpotlight({ nominee, selected, pending, votingOpen, isNominee, onVote }) {
   return (
     <article className="frame-ivory relative flex flex-col items-center bg-ivory p-7 text-center text-ivory-foreground">
       <NomineeAvatar
@@ -19,7 +19,7 @@ export default function NomineeSpotlight({ nominee, selected, pending, votingOpe
       )}
       <Button
         onClick={onVote}
-        disabled={!votingOpen || pending}
+        disabled={!votingOpen || isNominee || pending}
         variant="outline"
         className={cn(
           "mt-5 w-full",
@@ -28,7 +28,7 @@ export default function NomineeSpotlight({ nominee, selected, pending, votingOpe
             : "border-ivory-foreground/40 text-ivory-foreground hover:bg-ivory-foreground/10 hover:text-ivory-foreground",
         )}
       >
-        {selected ? "Tu voto" : votingOpen ? "Votar" : "Votación cerrada"}
+        {!votingOpen ? (selected ? "Tu voto" : "Votación cerrada") : isNominee ? "No puedes votar" : selected ? "Tu voto" : "Votar"}
       </Button>
     </article>
   );

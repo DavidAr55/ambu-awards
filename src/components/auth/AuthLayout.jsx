@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-// Full-screen page shared by login and register: the form is an ivory invitation on the dark site background.
+// Full-screen sign-in page: the form is an ivory invitation on the dark site background.
 export function AuthLayout({ title, subtitle, footer, children }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10 text-foreground">

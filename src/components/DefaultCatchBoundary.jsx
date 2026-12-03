@@ -1,4 +1,4 @@
-import { ErrorComponent, Link, rootRouteId, useMatch, useRouter } from "@tanstack/react-router";
+import { Link, rootRouteId, useMatch, useRouter } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 
 export function DefaultCatchBoundary({ error }) {
@@ -7,12 +7,13 @@ export function DefaultCatchBoundary({ error }) {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col items-center gap-4 py-24">
-      <ErrorComponent error={error} />
+      <p className="text-2xl font-semibold">Algo salió mal</p>
+      <p className="text-center text-muted-foreground">{error?.message}</p>
       <div className="flex gap-2">
         <Button variant="outline" onClick={() => router.invalidate()}>
-          Try again
+          Reintentar
         </Button>
-        <Button asChild>{isRoot ? <Link to="/">Home</Link> : <Link to="/" onClick={(e) => { e.preventDefault(); window.history.back(); }}>Go back</Link>}</Button>
+        <Button asChild>{isRoot ? <Link to="/">Inicio</Link> : <Link to="/" onClick={(e) => { e.preventDefault(); window.history.back(); }}>Regresar</Link>}</Button>
       </div>
     </div>
   );
