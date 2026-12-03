@@ -6,7 +6,7 @@ import NomineeTile from "@/components/nominee/NomineeTile";
 export const Route = createFileRoute("/_site/nominees")({
   head: () => ({
     meta: [
-      { title: "Nominados — Los Oscares" },
+      { title: "Nominados — Los Felix Awords 2026" },
       { name: "description", content: "Todos los nominados de esta edición, categoría por categoría." },
     ],
   }),
@@ -22,7 +22,7 @@ function NomineesPage() {
       <PageHeader
         kicker="La clase del año"
         title="Nominados"
-        subtitle={`${nomineeCount} nombres compitiendo por el honor más dudoso de la banda.`}
+        subtitle={`${nomineeCount} nombres compitiendo por el honor más dudoso de las PUTAs.`}
       />
 
       <div className="mx-auto max-w-5xl space-y-14 px-6 py-14 md:py-16">

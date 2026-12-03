@@ -18,11 +18,11 @@ function galaDate(value) {
 export const Route = createFileRoute("/_site/")({
   head: () => ({
     meta: [
-      { title: "Los Oscares — La Gala de la Banda" },
+      { title: "Los Felix Awords 2026 — La Gala de las PUTAs" },
       {
         name: "description",
         content:
-          "La premiación anual de la banda: categorías absurdas, cuatro nominados por categoría y sobres sellados hasta la noche de la gala.",
+          "La premiación anual de las PUTAs (Partido de Unión de Trabajadores de la AMBU): categorías absurdas, cuatro nominados por categoría y sobres sellados hasta la noche de la gala.",
       },
     ],
   }),

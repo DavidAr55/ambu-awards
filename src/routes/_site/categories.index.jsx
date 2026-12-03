@@ -6,7 +6,7 @@ import VotingBoard from "@/components/vote/VotingBoard";
 export const Route = createFileRoute("/_site/categories/")({
   head: () => ({
     meta: [
-      { title: "Categorías — Los Oscares" },
+      { title: "Categorías — Los Felix Awords 2026" },
       { name: "description", content: "La boleta completa: elige a tu favorito en cada categoría." },
     ],
   }),
@@ -23,7 +23,7 @@ function CategoriesPage() {
       <PageHeader
         kicker="La boleta"
         title="Categorías"
-        subtitle="Cuatro nominados por categoría, un voto por amigo. Puedes cambiar tu elección cuantas veces quieras hasta que se abran los sobres."
+        subtitle="Cuatro nominados por categoría, un voto por persona. Puedes cambiar tu elección cuantas veces quieras hasta que se abran los sobres."
       />
       <VotingBoard categories={categories} votingOpen={votingOpen} />
     </>

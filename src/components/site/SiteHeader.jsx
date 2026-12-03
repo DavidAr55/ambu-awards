@@ -21,9 +21,9 @@ export default function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-primary/30 bg-background/90 backdrop-blur-xl">
       <div aria-hidden="true" className="absolute inset-x-0 -bottom-[5px] h-px bg-primary/15" />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 md:h-20 md:px-8">
-        <Link to="/" className="group flex items-center gap-3" aria-label="Los Oscares, inicio">
+        <Link to="/" className="group flex items-center gap-3" aria-label="Los Felix Awords 2026, inicio">
           <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-primary transition-transform group-hover:rotate-[135deg]" />
-          <span className="font-display text-2xl leading-none tracking-[0.01em] text-foreground">Los Oscares</span>
+          <span className="whitespace-nowrap font-display text-lg leading-none tracking-[0.01em] text-foreground sm:text-2xl">Los Felix Awords 2026</span>
           <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-primary transition-transform group-hover:rotate-[135deg]" />
         </Link>
 
@@ -66,7 +66,7 @@ export default function SiteHeader() {
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-72 border-border/70 bg-background">
-              <SheetTitle className="font-display text-2xl font-normal text-primary">Los Oscares</SheetTitle>
+              <SheetTitle className="font-display text-2xl font-normal text-primary">Los Felix Awords 2026</SheetTitle>
               <nav className="mt-10 flex flex-col gap-6">
                 {links.map((item) => (
                   <Link

@@ -55,7 +55,7 @@ export default function WinnerCard({ category }) {
           >
             <div className="mt-6 text-center">
               <p className="font-display text-xl italic text-primary">
-                {category.tie ? "Hay empate, y el Oscar es para…" : "Y el Oscar es para…"}
+                {category.tie ? "Hay empate, y el Felix es para…" : "Y el Felix es para…"}
               </p>
               <p className="mt-3 font-display text-4xl font-medium leading-tight gold-text">
                 {category.winners.length > 0 ? category.winners.join(" y ") : "Nadie: sin votos"}

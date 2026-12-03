@@ -23,9 +23,9 @@ export default function SealedState({ eventDate, totalVotes = 0, voters = 0 }) {
           <dd className="mt-1 text-sm text-muted-foreground">votos</dd>
         </div>
         <div>
-          <dt className="sr-only">Amigos</dt>
+          <dt className="sr-only">Personas</dt>
           <dd className="font-display text-4xl text-foreground">{voters}</dd>
-          <dd className="mt-1 text-sm text-muted-foreground">amigos</dd>
+          <dd className="mt-1 text-sm text-muted-foreground">personas</dd>
         </div>
       </dl>
     </div>

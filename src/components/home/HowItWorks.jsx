@@ -1,11 +1,11 @@
 const STEPS = [
   {
     title: "Se nominan",
-    text: "Cada categoría recibe cuatro nombres. Los propone la banda y quedan en la boleta.",
+    text: "Cada categoría recibe cuatro nombres. Los propone la organización y quedan en la boleta.",
   },
   {
     title: "Se vota",
-    text: "Un voto por amigo y por categoría. Puedes cambiarlo cuantas veces quieras hasta la gala.",
+    text: "Un voto por persona y por categoría. Puedes cambiarlo cuantas veces quieras hasta la gala.",
   },
   {
     title: "Se abren los sobres",

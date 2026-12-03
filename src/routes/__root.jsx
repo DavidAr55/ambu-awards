@@ -11,8 +11,8 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Los Oscares — La Gala de la Banda" },
-      { name: "description", content: "La premiación anual de la banda: nominados, votos y sobres sellados hasta la noche de la gala." },
+      { title: "Los Felix Awords 2026 — La Gala de las PUTAs" },
+      { name: "description", content: "La premiación anual de las PUTAs (Partido de Unión de Trabajadores de la AMBU): nominados, votos y sobres sellados hasta la noche de la gala." },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },

@@ -26,7 +26,7 @@ function toInput(iso) {
 export default function CeremonySettings({ ceremony }) {
   const router = useRouter();
   const [form, setForm] = useState({
-    title: ceremony?.title || "Los Oscares de la Banda",
+    title: ceremony?.title || "Los Felix Awords 2026",
     tagline: ceremony?.tagline || "",
     venue: ceremony?.venue || "",
     event_date: toInput(ceremony?.event_date),
@@ -42,7 +42,7 @@ export default function CeremonySettings({ ceremony }) {
     event.preventDefault();
     setSaving(true);
     const payload = {
-      title: form.title.trim() || "Los Oscares",
+      title: form.title.trim() || "Los Felix Awords 2026",
       tagline: form.tagline,
       venue: form.venue,
       event_date: form.event_date ? new Date(form.event_date).toISOString() : new Date().toISOString(),
@@ -123,7 +123,7 @@ export default function CeremonySettings({ ceremony }) {
           <div>
             <p className="text-sm text-foreground">Sobres abiertos</p>
             <p className="text-sm text-muted-foreground">
-              Al activarlo, los resultados se revelan a todos los amigos.
+              Al activarlo, los resultados se revelan a todas las personas.
             </p>
           </div>
           <Switch

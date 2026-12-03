@@ -12,7 +12,7 @@ import { useAuth } from "@/lib/AuthContext";
 
 export const Route = createFileRoute("/_site/categories/$categoryId")({
   head: ({ loaderData }) => ({
-    meta: [{ title: `${loaderData?.category?.title ?? "Categoría"} — Los Oscares` }],
+    meta: [{ title: `${loaderData?.category?.title ?? "Categoría"} — Los Felix Awords 2026` }],
   }),
   loader: async ({ params }) => {
     const board = await getBoard();

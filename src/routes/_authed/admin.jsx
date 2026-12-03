@@ -7,7 +7,7 @@ import CategoryRow from "@/components/admin/CategoryRow";
 import ResetVotes from "@/components/admin/ResetVotes";
 
 export const Route = createFileRoute("/_authed/admin")({
-  head: () => ({ meta: [{ title: "Organización — Los Oscares" }] }),
+  head: () => ({ meta: [{ title: "Organización — Los Felix Awords 2026" }] }),
   loader: () => getBoard(),
   component: AdminPage,
 });

@@ -22,7 +22,7 @@ export default function Hero({ eventDate, tagline, stats = [] }) {
           animate="show"
           className="font-display text-xl italic text-primary sm:text-2xl"
         >
-          La Academia de la Banda presenta
+          La Academia de las PUTAs presenta
         </motion.p>
 
         <motion.h1
@@ -32,14 +32,14 @@ export default function Hero({ eventDate, tagline, stats = [] }) {
           animate="show"
           className="mt-4 font-display text-[4.25rem] font-medium leading-[0.95] sm:text-[6.5rem] md:text-[9rem]"
         >
-          <span className="gold-text">Los Oscares</span>
+          <span className="gold-text">Los Felix Awords 2026</span>
         </motion.h1>
 
         <motion.div custom={2} variants={rise} initial="hidden" animate="show">
           <Ornament className="mt-8" />
           <p className="mx-auto mt-7 max-w-xl text-balance text-base leading-relaxed text-muted-foreground sm:text-lg">
             {tagline ||
-              "La Academia de la Banda se reúne una vez más para honrar la máxima flojera, la mejor excusa y el silencio más prolongado. Cuatro nominados por categoría, un voto por amigo."}
+              "La Academia de las PUTAs (Partido de Unión de Trabajadores de la AMBU) se reúne por primera vez para honrar la máxima llevadera para que no se aguanten. Cuatro nominados por categoría, un voto por persona."}
           </p>
         </motion.div>
 

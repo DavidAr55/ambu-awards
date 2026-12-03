@@ -5,9 +5,9 @@ export function AuthLayout({ title, subtitle, footer, children }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10 text-foreground">
       <div className="w-full max-w-md">
-        <Link to="/" className="mb-8 flex items-center justify-center gap-3" aria-label="Los Oscares, ir al inicio">
+        <Link to="/" className="mb-8 flex items-center justify-center gap-3" aria-label="Los Felix Awords 2026, ir al inicio">
           <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-primary" />
-          <span className="font-display text-3xl leading-none text-foreground">Los Oscares</span>
+          <span className="font-display text-3xl leading-none text-foreground">Los Felix Awords 2026</span>
           <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-primary" />
         </Link>
 
