@@ -37,7 +37,7 @@ export default function AddNomineesDialog({ category, trigger }) {
       await addNominees({
         data: {
           categoryId: category.id,
-          nominees: selected.map(({ userId, reason, photoUrl }) => ({ userId, reason, photoUrl })),
+          nominees: selected.map(({ userId, name, reason, photoUrl }) => ({ userId, name, reason, photoUrl })),
         },
       });
       toast.success(selected.length === 1 ? "Nominado agregado" : `${selected.length} nominados agregados`);

@@ -82,12 +82,14 @@ export const saveCeremony = validated(
 // A person being nominated.
 const newNominee = z.object({
   userId: z.number().int(),
+  // Name on the ballot; empty means the person's own.
+  name: z.string().trim().max(60),
   reason: z.string().max(180),
   photoUrl: z.string().max(300_000),
 });
 const newNominees = z.array(newNominee);
 
-const toApiNominee = ({ userId, reason, photoUrl }) => ({ user_id: userId, reason, photo_url: photoUrl });
+const toApiNominee = ({ userId, name, reason, photoUrl }) => ({ user_id: userId, name, reason, photo_url: photoUrl });
 
 export const saveCategory = validated(
   z.object({
@@ -113,8 +115,8 @@ export const addNominees = validated(z.object({ categoryId: id, nominees: newNom
 
 // Person, category and position are set when nominating; editing keeps them.
 export const updateNominee = validated(
-  z.object({ id, reason: z.string().max(180), photoUrl: z.string().max(300_000) }),
-  (data) => save("nominees", data.id, { reason: data.reason, photo_url: data.photoUrl }),
+  z.object({ id, name: z.string().trim().max(60), reason: z.string().max(180), photoUrl: z.string().max(300_000) }),
+  (data) => save("nominees", data.id, { name: data.name, reason: data.reason, photo_url: data.photoUrl }),
 );
 
 export const deleteNominee = validated(z.object({ id }), (data) => remove("nominees", data.id));

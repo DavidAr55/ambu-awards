@@ -69,7 +69,7 @@ export default function CategoryDialog({ category, nextOrder = 0, trigger }) {
           order: Number(form.order) || 0,
           nominees: editing
             ? undefined
-            : nominees.map(({ userId, reason, photoUrl }) => ({ userId, reason, photoUrl })),
+            : nominees.map(({ userId, name, reason, photoUrl }) => ({ userId, name, reason, photoUrl })),
         },
       });
       toast.success(editing ? "Categoría actualizada" : "Categoría creada");

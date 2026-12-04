@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { updateNominee } from "@/lib/api-fns";
 import PhotoButton from "@/components/nominee/PhotoButton";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -16,12 +17,13 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-// Edits the reason and photo of a nominee.
+// Edits the ballot name, reason and photo of a nominee.
 export default function NomineeDialog({ nominee, trigger }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [name, setName] = useState(nominee.name);
   const [reason, setReason] = useState(nominee.reason || "");
   const [photoUrl, setPhotoUrl] = useState(nominee.photo_url || "");
 
@@ -29,7 +31,7 @@ export default function NomineeDialog({ nominee, trigger }) {
     event.preventDefault();
     setSaving(true);
     try {
-      await updateNominee({ data: { id: nominee.id, reason, photoUrl } });
+      await updateNominee({ data: { id: nominee.id, name, reason, photoUrl } });
       toast.success("Nominado actualizado");
       setOpen(false);
       router.invalidate();
@@ -49,6 +51,16 @@ export default function NomineeDialog({ nominee, trigger }) {
           <DialogDescription>{nominee.name}</DialogDescription>
         </DialogHeader>
         <form onSubmit={save} className="mt-2 space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="nom-name">Nombre en la boleta</Label>
+            <Input
+              id="nom-name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              maxLength={60}
+              placeholder="Vacío: su nombre completo"
+            />
+          </div>
           <div className="space-y-2">
             <Label htmlFor="nom-reason">Razón</Label>
             <Textarea

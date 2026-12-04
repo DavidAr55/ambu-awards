@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Search, TriangleAlert, X } from "lucide-react";
+import { Plus, Search, TriangleAlert, X } from "lucide-react";
 import { getUsers } from "@/lib/api-fns";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -11,39 +11,43 @@ import PhotoButton from "./PhotoButton";
 // Ignores case and accents, so "lomeli" finds "Lomelí".
 const normalize = (text) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
-// Searches the registered users and selects several of them, each with an optional reason and photo.
-// `value` is a list of { userId, name, reason, photoUrl }.
+// Distinguishes entries: the same person can be picked more than once.
+let entryCount = 0;
+
+// Searches the registered users and builds a list of entries, each with an optional ballot name,
+// reason and photo. `value` is a list of { key, userId, fullName, name, reason, photoUrl }.
 export default function NomineePicker({ value, onChange, min = 0, nominees = [], onBusyChange }) {
   const [search, setSearch] = useState("");
   const { data, error, isPending } = useQuery({ queryKey: ["users"], queryFn: () => getUsers() });
 
-  const taken = new Set(nominees.map((nominee) => nominee.user_id));
-  const selected = new Set(value.map((nominee) => nominee.userId));
+  // How many entries each person already has, saved or being added.
+  const times = new Map();
+  for (const userId of [...nominees.map((nominee) => nominee.user_id), ...value.map((nominee) => nominee.userId)]) {
+    times.set(userId, (times.get(userId) ?? 0) + 1);
+  }
   const words = normalize(search).split(/\s+/).filter(Boolean);
   const matches = (data?.users ?? []).filter(
-    (user) => !taken.has(user.id) && words.every((word) => normalize(user.full_name).includes(word)),
+    (user) => words.every((word) => normalize(user.full_name).includes(word)),
   );
   const total = nominees.length + value.length;
 
-  const toggle = (user) => {
-    if (selected.has(user.id)) {
-      onChange((current) => current.filter((nominee) => nominee.userId !== user.id));
-    } else {
-      onChange((current) => [...current, { userId: user.id, name: user.full_name, reason: "", photoUrl: "" }]);
-      setSearch("");
-    }
+  const add = (user) => {
+    entryCount += 1;
+    const entry = { key: entryCount, userId: user.id, fullName: user.full_name, name: "", reason: "", photoUrl: "" };
+    onChange((current) => [...current, entry]);
+    setSearch("");
   };
 
-  const update = (userId, changes) =>
-    onChange((current) =>
-      current.map((nominee) => (nominee.userId === userId ? { ...nominee, ...changes } : nominee)),
-    );
+  const remove = (key) => onChange((current) => current.filter((nominee) => nominee.key !== key));
+
+  const update = (key, changes) =>
+    onChange((current) => current.map((nominee) => (nominee.key === key ? { ...nominee, ...changes } : nominee)));
 
   const handleKeyDown = (event) => {
     if (event.key !== "Enter") return;
     // Enter picks the only match instead of submitting the form.
     event.preventDefault();
-    if (words.length && matches.length === 1 && !selected.has(matches[0].id)) toggle(matches[0]);
+    if (words.length && matches.length === 1) add(matches[0]);
   };
 
   if (error) return <p className="text-sm text-destructive">{error.message}</p>;
@@ -78,27 +82,21 @@ export default function NomineePicker({ value, onChange, min = 0, nominees = [],
 
         <ul className="h-48 overflow-y-auto md:h-[23rem] rounded-sm border border-border/70 bg-background/40 p-1">
           {matches.map((user) => {
-            const checked = selected.has(user.id);
+            const count = times.get(user.id) ?? 0;
             return (
               <li key={user.id}>
                 <button
                   type="button"
-                  aria-pressed={checked}
-                  onClick={() => toggle(user)}
+                  aria-label={`Agregar a ${user.full_name}${count ? `, ya aparece ${count} ${count === 1 ? "vez" : "veces"}` : ""}`}
+                  onClick={() => add(user)}
                   className={cn(
                     "flex w-full items-center gap-3 rounded-sm px-2 py-2 text-left text-[15px] text-foreground transition-colors hover:bg-primary/10",
-                    checked && "bg-primary/10",
+                    count > 0 && "bg-primary/10",
                   )}
                 >
-                  <span
-                    className={cn(
-                      "flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border border-primary/50",
-                      checked && "bg-primary text-primary-foreground",
-                    )}
-                  >
-                    {checked && <Check className="h-3 w-3" />}
-                  </span>
+                  <Plus aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
                   <span className="min-w-0 flex-1 truncate">{user.full_name}</span>
+                  {count > 0 && <span className="text-sm tabular-nums text-primary">×{count}</span>}
                 </button>
               </li>
             );
@@ -113,33 +111,42 @@ export default function NomineePicker({ value, onChange, min = 0, nominees = [],
 
       <div className="flex min-w-0 flex-col gap-2">
         {value.map((nominee) => (
-          <div key={nominee.userId} className="space-y-2 rounded-sm border border-primary/30 bg-background/40 p-2.5">
+          <div key={nominee.key} className="space-y-2 rounded-sm border border-primary/30 bg-background/40 p-2.5">
             <div className="flex items-center gap-3">
-              <NomineeAvatar name={nominee.name} photoUrl={nominee.photoUrl} size="sm" />
-              <p className="min-w-0 flex-1 truncate text-[15px] text-foreground">{nominee.name}</p>
+              <NomineeAvatar name={nominee.name || nominee.fullName} photoUrl={nominee.photoUrl} size="sm" />
+              <p className="min-w-0 flex-1 truncate text-[15px] text-foreground">{nominee.fullName}</p>
               <button
                 type="button"
-                aria-label={`Quitar a ${nominee.name}`}
-                onClick={() => toggle({ id: nominee.userId })}
+                aria-label={`Quitar a ${nominee.name || nominee.fullName}`}
+                onClick={() => remove(nominee.key)}
                 className="rounded-sm p-1 text-muted-foreground transition-colors hover:text-destructive"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
+            <Input
+              aria-label={`Nombre en la boleta para ${nominee.fullName}`}
+              placeholder={`Nombre en la boleta (opcional): ${nominee.fullName}`}
+              value={nominee.name}
+              onChange={(event) => update(nominee.key, { name: event.target.value })}
+              onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}
+              maxLength={60}
+              className="bg-background/60"
+            />
             <div className="flex gap-2">
               <Input
-                aria-label={`Razón para nominar a ${nominee.name}`}
+                aria-label={`Razón para nominar a ${nominee.name || nominee.fullName}`}
                 placeholder="Razón (opcional)"
                 value={nominee.reason}
-                onChange={(event) => update(nominee.userId, { reason: event.target.value })}
+                onChange={(event) => update(nominee.key, { reason: event.target.value })}
                 onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}
                 maxLength={180}
                 className="min-w-0 flex-1 bg-background/60"
               />
               <PhotoButton
-                id={`photo-${nominee.userId}`}
+                id={`photo-${nominee.key}`}
                 label={nominee.photoUrl ? "Cambiar" : "Foto"}
-                onChange={(photoUrl) => update(nominee.userId, { photoUrl })}
+                onChange={(photoUrl) => update(nominee.key, { photoUrl })}
                 onBusyChange={onBusyChange}
                 className="h-9 shrink-0 py-0"
               />
@@ -148,7 +155,7 @@ export default function NomineePicker({ value, onChange, min = 0, nominees = [],
         ))}
         {value.length === 0 && (
           <p className="flex flex-1 items-center justify-center rounded-sm border border-dashed border-border/70 px-4 py-8 text-center text-sm text-muted-foreground">
-            Marca a las personas en la lista; aquí podrás agregar su razón y foto.
+            Toca a una persona para agregarla, las veces que quieras; aquí podrás ponerle nombre, razón y foto.
           </p>
         )}
       </div>
