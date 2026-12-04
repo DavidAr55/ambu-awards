@@ -3,7 +3,7 @@ import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { addNominees } from "@/lib/api-fns";
-import { MAX_NOMINEES, MIN_NOMINEES } from "@/lib/nominees";
+import { MIN_NOMINEES } from "@/lib/nominees";
 import NomineePicker from "@/components/nominee/NomineePicker";
 import { Button } from "@/components/ui/button";
 import {
@@ -66,7 +66,6 @@ export default function AddNomineesDialog({ category, trigger }) {
             value={selected}
             onChange={setSelected}
             min={min}
-            max={MAX_NOMINEES - category.nominees.length}
             nominees={category.nominees}
             onBusyChange={setUploading}
           />

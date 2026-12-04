@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Search, X } from "lucide-react";
+import { Check, Search, TriangleAlert, X } from "lucide-react";
 import { getUsers } from "@/lib/api-fns";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { RECOMMENDED_NOMINEES } from "@/lib/nominees";
 import NomineeAvatar from "./NomineeAvatar";
 import PhotoButton from "./PhotoButton";
 
@@ -12,7 +13,7 @@ const normalize = (text) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "")
 
 // Searches the registered users and selects several of them, each with an optional reason and photo.
 // `value` is a list of { userId, name, reason, photoUrl }.
-export default function NomineePicker({ value, onChange, min = 0, max, nominees = [], onBusyChange }) {
+export default function NomineePicker({ value, onChange, min = 0, nominees = [], onBusyChange }) {
   const [search, setSearch] = useState("");
   const { data, error, isPending } = useQuery({ queryKey: ["users"], queryFn: () => getUsers() });
 
@@ -22,12 +23,12 @@ export default function NomineePicker({ value, onChange, min = 0, max, nominees 
   const matches = (data?.users ?? []).filter(
     (user) => !taken.has(user.id) && words.every((word) => normalize(user.full_name).includes(word)),
   );
-  const full = value.length >= max;
+  const total = nominees.length + value.length;
 
   const toggle = (user) => {
     if (selected.has(user.id)) {
       onChange((current) => current.filter((nominee) => nominee.userId !== user.id));
-    } else if (!full) {
+    } else {
       onChange((current) => [...current, { userId: user.id, name: user.full_name, reason: "", photoUrl: "" }]);
       setSearch("");
     }
@@ -64,10 +65,16 @@ export default function NomineePicker({ value, onChange, min = 0, max, nominees 
         </div>
 
         <p aria-live="polite" className="text-sm text-muted-foreground">
-          {value.length} de {max} seleccionado{max === 1 ? "" : "s"}
+          {value.length} seleccionado{value.length === 1 ? "" : "s"}
           {value.length < min && ` — elige al menos ${min}`}
-          {full && " — quita a alguien para cambiar"}
         </p>
+
+        {total > RECOMMENDED_NOMINEES && (
+          <p role="status" className="flex gap-2 rounded-sm border border-primary/40 bg-primary/10 px-3 py-2 text-sm text-primary">
+            <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+            La categoría quedará con {total} nominados, más de los {RECOMMENDED_NOMINEES} recomendados. Puedes continuar.
+          </p>
+        )}
 
         <ul className="h-48 overflow-y-auto md:h-[23rem] rounded-sm border border-border/70 bg-background/40 p-1">
           {matches.map((user) => {
@@ -77,10 +84,9 @@ export default function NomineePicker({ value, onChange, min = 0, max, nominees 
                 <button
                   type="button"
                   aria-pressed={checked}
-                  disabled={full && !checked}
                   onClick={() => toggle(user)}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-sm px-2 py-2 text-left text-[15px] text-foreground transition-colors hover:bg-primary/10 disabled:pointer-events-none disabled:opacity-40",
+                    "flex w-full items-center gap-3 rounded-sm px-2 py-2 text-left text-[15px] text-foreground transition-colors hover:bg-primary/10",
                     checked && "bg-primary/10",
                   )}
                 >

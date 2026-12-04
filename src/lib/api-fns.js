@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { api } from "@/lib/api";
-import { MAX_NOMINEES } from "@/lib/nominees";
 import { clearToken, getToken, storeToken } from "@/lib/session";
 
 // The calls the app makes to the Laravel API. Those that take input are called as fn({ data }).
@@ -86,7 +85,7 @@ const newNominee = z.object({
   reason: z.string().max(180),
   photoUrl: z.string().max(300_000),
 });
-const newNominees = z.array(newNominee).max(MAX_NOMINEES);
+const newNominees = z.array(newNominee);
 
 const toApiNominee = ({ userId, reason, photoUrl }) => ({ user_id: userId, reason, photo_url: photoUrl });
 

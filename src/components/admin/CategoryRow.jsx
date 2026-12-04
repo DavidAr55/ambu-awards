@@ -6,7 +6,7 @@ import { deleteCategory as deleteCategoryFn, deleteNominee as deleteNomineeFn } 
 import { Button } from "@/components/ui/button";
 import NomineeAvatar from "@/components/nominee/NomineeAvatar";
 import { cn } from "@/lib/utils";
-import { MAX_NOMINEES, MIN_NOMINEES } from "@/lib/nominees";
+import { MIN_NOMINEES } from "@/lib/nominees";
 import CategoryDialog from "./CategoryDialog";
 import NomineeDialog from "./NomineeDialog";
 import AddNomineesDialog from "./AddNomineesDialog";
@@ -134,7 +134,7 @@ export default function CategoryRow({ category }) {
             <AddNomineesDialog
               category={category}
               trigger={
-                <Button variant="outline" size="sm" disabled={category.nominees.length >= MAX_NOMINEES}>
+                <Button variant="outline" size="sm">
                   <Plus className="mr-2 h-3.5 w-3.5" />
                   Agregar nominados
                 </Button>

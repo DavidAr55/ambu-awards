@@ -10,7 +10,7 @@ import AddNomineesDialog from "@/components/admin/AddNomineesDialog";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import { cn } from "@/lib/utils";
-import { MAX_NOMINEES, MIN_NOMINEES } from "@/lib/nominees";
+import { MIN_NOMINEES } from "@/lib/nominees";
 
 export const Route = createFileRoute("/_site/categories/$categoryId")({
   head: ({ loaderData }) => ({
@@ -104,7 +104,7 @@ function CategoryDetailPage() {
           ))}
         </div>
 
-        {count < MAX_NOMINEES && (!ready || user?.role === "admin") && (
+        {(!ready || user?.role === "admin") && (
           <div className="mt-12 flex flex-col items-center gap-4 border-t border-primary/25 pt-10 text-center">
             {!ready && (
               <p className="font-display text-lg italic text-muted-foreground">

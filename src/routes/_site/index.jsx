@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_site/")({
       {
         name: "description",
         content:
-          "La premiación anual de las PUTAs (Partido de Unión de Trabajadores de la AMBU): categorías absurdas, de dos a cuatro nominados por categoría y sobres sellados hasta la noche de la gala.",
+          "La premiación anual de las PUTAs (Partido de Unión de Trabajadores de la AMBU): categorías absurdas, al menos dos nominados por categoría y sobres sellados hasta la noche de la gala.",
       },
     ],
   }),

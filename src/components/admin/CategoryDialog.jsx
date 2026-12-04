@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { saveCategory } from "@/lib/api-fns";
 import { cn } from "@/lib/utils";
-import { MAX_NOMINEES, MIN_NOMINEES } from "@/lib/nominees";
+import { MIN_NOMINEES } from "@/lib/nominees";
 import NomineePicker from "@/components/nominee/NomineePicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -154,7 +154,6 @@ export default function CategoryDialog({ category, nextOrder = 0, trigger }) {
               value={nominees}
               onChange={setNominees}
               min={MIN_NOMINEES}
-              max={MAX_NOMINEES}
               onBusyChange={setUploading}
             />
           )}
