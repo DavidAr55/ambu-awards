@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { getBoard } from "@/lib/server-fns";
+import { getBoard } from "@/lib/api-fns";
 import useMyVotes from "@/hooks/useMyVotes";
 import useCastVote from "@/hooks/useCastVote";
 import useIsNominee from "@/hooks/useIsNominee";

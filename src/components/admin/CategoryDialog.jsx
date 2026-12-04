@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import { saveCategory } from "@/lib/server-fns";
+import { saveCategory } from "@/lib/api-fns";
 import { cn } from "@/lib/utils";
 import { MAX_NOMINEES, MIN_NOMINEES } from "@/lib/nominees";
 import NomineePicker from "@/components/nominee/NomineePicker";

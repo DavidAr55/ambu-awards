@@ -1,6 +1,6 @@
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useMemo } from "react";
-import { getCurrentUser, logout as logoutFn } from "@/lib/server-fns";
+import { getCurrentUser, logout as logoutFn } from "@/lib/api-fns";
 import { currentPath, returnToSearch } from "@/lib/authReturnTo";
 
 /**
@@ -18,11 +18,7 @@ export const authQuery = queryOptions({
 
 const AuthContext = createContext(null);
 
-/**
- * Client-side session state. The server renders every page anonymously and the
- * query only runs in the browser after hydration, so the first client render
- * matches the server markup. Gate user-specific UI on `isLoadingAuth`.
- */
+/** Session state. Gate user-specific UI on `isLoadingAuth`. */
 export function AuthProvider({ children }) {
   const queryClient = useQueryClient();
   const { data, error, isPending } = useQuery(authQuery);

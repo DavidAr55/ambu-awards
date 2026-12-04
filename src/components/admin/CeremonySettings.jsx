@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Loader2, Save } from "lucide-react";
-import { saveCeremony } from "@/lib/server-fns";
+import { saveCeremony } from "@/lib/api-fns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

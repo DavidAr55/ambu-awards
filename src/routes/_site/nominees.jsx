@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { getBoard } from "@/lib/server-fns";
+import { getBoard } from "@/lib/api-fns";
 import PageHeader from "@/components/site/PageHeader";
 import NomineeTile from "@/components/nominee/NomineeTile";
 

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getBoard } from "@/lib/server-fns";
+import { getBoard } from "@/lib/api-fns";
 import PageHeader from "@/components/site/PageHeader";
 import CeremonySettings from "@/components/admin/CeremonySettings";
 import CategoryDialog from "@/components/admin/CategoryDialog";

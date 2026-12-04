@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import { updateNominee } from "@/lib/server-fns";
+import { updateNominee } from "@/lib/api-fns";
 import PhotoButton from "@/components/nominee/PhotoButton";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";

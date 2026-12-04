@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Search, X } from "lucide-react";
-import { getUsers } from "@/lib/server-fns";
+import { getUsers } from "@/lib/api-fns";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import NomineeAvatar from "./NomineeAvatar";

@@ -1,9 +1,7 @@
-import { setResponseStatus } from "@tanstack/react-start/server";
-import { clearToken, getToken } from "@/lib/session.server";
+import { clearToken, getToken } from "@/lib/session";
 
-// HTTP client for the Laravel API. Runs only on the server: the browser talks to the
-// server functions in server-fns.js, and the API token never reaches client JavaScript.
-const apiUrl = () => (process.env.API_URL || "http://127.0.0.1:8000/api").replace(/\/$/, "");
+// HTTP client for the Laravel API. In development "/api" is proxied by Vite (see vite.config.js).
+const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "https://awards.dpdns.org/api" : "/api")).replace(/\/$/, "");
 
 const FALLBACK_MESSAGES = {
   401: "Tu sesión expiró, vuelve a entrar",
@@ -20,8 +18,7 @@ export class ApiError extends Error {
   }
 }
 
-export function fail(status, message, errors) {
-  setResponseStatus(status);
+function fail(status, message, errors) {
   throw new ApiError(status, message, errors);
 }
 
@@ -33,7 +30,7 @@ export async function api(path, { method = "GET", body } = {}) {
 
   let response;
   try {
-    response = await fetch(`${apiUrl()}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    response = await fetch(`${API_URL}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
   } catch {
     fail(503, "No se pudo conectar con la API");
   }

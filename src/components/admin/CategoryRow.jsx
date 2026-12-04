@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { ChevronDown, Pencil, Plus, Trash2 } from "lucide-react";
-import { deleteCategory as deleteCategoryFn, deleteNominee as deleteNomineeFn } from "@/lib/server-fns";
+import { deleteCategory as deleteCategoryFn, deleteNominee as deleteNomineeFn } from "@/lib/api-fns";
 import { Button } from "@/components/ui/button";
 import NomineeAvatar from "@/components/nominee/NomineeAvatar";
 import { cn } from "@/lib/utils";

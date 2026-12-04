@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getMyVotes } from "@/lib/server-fns";
+import { getMyVotes } from "@/lib/api-fns";
 import { useAuth } from "@/lib/AuthContext";
 
 export default function useMyVotes() {

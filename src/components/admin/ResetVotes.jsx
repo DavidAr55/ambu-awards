@@ -1,7 +1,7 @@
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { RotateCcw } from "lucide-react";
-import { resetVotes } from "@/lib/server-fns";
+import { resetVotes } from "@/lib/api-fns";
 import { Button } from "@/components/ui/button";
 import ConfirmDelete from "@/components/admin/ConfirmDelete";
 

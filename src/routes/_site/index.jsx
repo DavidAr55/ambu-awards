@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getBoard } from "@/lib/server-fns";
+import { getBoard } from "@/lib/api-fns";
 import Hero from "@/components/home/Hero";
 import Marquee from "@/components/home/Marquee";
 import CategoriesPreview from "@/components/home/CategoriesPreview";

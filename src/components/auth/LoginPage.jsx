@@ -3,7 +3,7 @@ import { useState } from "react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthError, AuthField, SubmitButton } from "@/components/auth/parts";
 import { safeReturnTo } from "@/lib/authReturnTo";
-import { login } from "@/lib/server-fns";
+import { login } from "@/lib/api-fns";
 
 // The /login page. ?returnTo= is where the visitor goes after signing in.
 export function LoginPage() {

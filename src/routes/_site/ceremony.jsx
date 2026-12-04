@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getResults } from "@/lib/server-fns";
+import { getResults } from "@/lib/api-fns";
 import PageHeader from "@/components/site/PageHeader";
 import SealedState from "@/components/ceremony/SealedState";
 import WinnerCard from "@/components/ceremony/WinnerCard";
