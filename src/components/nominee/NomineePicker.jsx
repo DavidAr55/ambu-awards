@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, Search, TriangleAlert, X } from "lucide-react";
+import { Camera, Plus, Search, TriangleAlert, X } from "lucide-react";
 import { getUsers } from "@/lib/api-fns";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { RECOMMENDED_NOMINEES } from "@/lib/nominees";
-import NomineeAvatar from "./NomineeAvatar";
-import PhotoButton from "./PhotoButton";
+import PhotoDrop from "./PhotoDrop";
 
 // Ignores case and accents, so "lomeli" finds "Lomelí".
 const normalize = (text) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
@@ -111,29 +110,44 @@ export default function NomineePicker({ value, onChange, min = 0, nominees = [],
 
       <div className="flex min-w-0 flex-col gap-2">
         {value.map((nominee) => (
-          <div key={nominee.key} className="space-y-2 rounded-sm border border-primary/30 bg-background/40 p-2.5">
-            <div className="flex items-center gap-3">
-              <NomineeAvatar name={nominee.name || nominee.fullName} photoUrl={nominee.photoUrl} size="sm" />
-              <p className="min-w-0 flex-1 truncate text-[15px] text-foreground">{nominee.fullName}</p>
-              <button
-                type="button"
-                aria-label={`Quitar a ${nominee.name || nominee.fullName}`}
-                onClick={() => remove(nominee.key)}
-                className="rounded-sm p-1 text-muted-foreground transition-colors hover:text-destructive"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <Input
-              aria-label={`Nombre en la boleta para ${nominee.fullName}`}
-              placeholder={`Nombre en la boleta (opcional): ${nominee.fullName}`}
-              value={nominee.name}
-              onChange={(event) => update(nominee.key, { name: event.target.value })}
-              onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}
-              maxLength={60}
-              className="bg-background/60"
-            />
-            <div className="flex gap-2">
+          <div key={nominee.key} className="flex gap-3 rounded-sm border border-primary/30 bg-background/40 p-2.5 duration-300 animate-in fade-in-0 slide-in-from-left-4">
+            <PhotoDrop
+              id={`photo-${nominee.key}`}
+              label={`${nominee.photoUrl ? "Cambiar" : "Subir"} foto de ${nominee.name || nominee.fullName}`}
+              onChange={(photoUrl) => update(nominee.key, { photoUrl })}
+              onBusyChange={onBusyChange}
+              className="w-20 shrink-0 self-stretch rounded-b-sm rounded-t-[999px] border border-primary/40"
+            >
+              {nominee.photoUrl ? (
+                <img src={nominee.photoUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              ) : (
+                <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-xs text-primary">
+                  <Camera aria-hidden="true" className="h-5 w-5" />
+                  Foto
+                </span>
+              )}
+            </PhotoDrop>
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="flex items-center gap-2">
+                <p className="min-w-0 flex-1 truncate text-[15px] text-foreground">{nominee.fullName}</p>
+                <button
+                  type="button"
+                  aria-label={`Quitar a ${nominee.name || nominee.fullName}`}
+                  onClick={() => remove(nominee.key)}
+                  className="rounded-sm p-1.5 text-muted-foreground transition-colors hover:text-destructive"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <Input
+                aria-label={`Nombre en la boleta para ${nominee.fullName}`}
+                placeholder="Apodo en la boleta (opcional)"
+                value={nominee.name}
+                onChange={(event) => update(nominee.key, { name: event.target.value })}
+                onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}
+                maxLength={60}
+                className="bg-background/60"
+              />
               <Input
                 aria-label={`Razón para nominar a ${nominee.name || nominee.fullName}`}
                 placeholder="Razón (opcional)"
@@ -141,14 +155,7 @@ export default function NomineePicker({ value, onChange, min = 0, nominees = [],
                 onChange={(event) => update(nominee.key, { reason: event.target.value })}
                 onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}
                 maxLength={180}
-                className="min-w-0 flex-1 bg-background/60"
-              />
-              <PhotoButton
-                id={`photo-${nominee.key}`}
-                label={nominee.photoUrl ? "Cambiar" : "Foto"}
-                onChange={(photoUrl) => update(nominee.key, { photoUrl })}
-                onBusyChange={onBusyChange}
-                className="h-9 shrink-0 py-0"
+                className="bg-background/60"
               />
             </div>
           </div>

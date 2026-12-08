@@ -1,50 +1,42 @@
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
 import { saveCategory } from "@/lib/api-fns";
 import { cn } from "@/lib/utils";
 import { MIN_NOMINEES } from "@/lib/nominees";
 import NomineePicker from "@/components/nominee/NomineePicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import EmojiField from "./EmojiField";
+import FormDialog, { Field } from "./FormDialog";
 
-const initialForm = (category, nextOrder) => ({
+const initialForm = (category) => ({
   title: category?.title || "",
   emoji: category?.emoji || "🏆",
   description: category?.description || "",
-  order: category?.order ?? nextOrder,
 });
+
+const STEPS = ["La categoría", "Los nominados"];
 
 // Editing is a single form. Creating adds a second step for the nominees,
 // and nothing is saved until that step is confirmed.
-export default function CategoryDialog({ category, nextOrder = 0, trigger }) {
+// `order` is the position on the ballot, which is changed by dragging in the list.
+export default function CategoryDialog({ category, order = 0, trigger }) {
   const router = useRouter();
   const editing = Boolean(category?.id);
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(1);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [form, setForm] = useState(() => initialForm(category, nextOrder));
+  const [form, setForm] = useState(() => initialForm(category));
   const [nominees, setNominees] = useState([]);
 
-  const set = (key) => (event) => setForm((previous) => ({ ...previous, [key]: event.target.value }));
+  const set = (key, value) => setForm((previous) => ({ ...previous, [key]: value }));
 
   // A new category starts blank after saving, but survives an accidental close.
   const handleOpenChange = (next) => {
-    if (next && editing) setForm(initialForm(category, nextOrder));
-    if (next && !editing && !form.title) setForm(initialForm(null, nextOrder));
+    if (next && editing) setForm(initialForm(category));
     setOpen(next);
   };
 
@@ -66,7 +58,7 @@ export default function CategoryDialog({ category, nextOrder = 0, trigger }) {
           title: form.title.trim(),
           emoji: form.emoji,
           description: form.description,
-          order: Number(form.order) || 0,
+          order,
           nominees: editing
             ? undefined
             : nominees.map(({ userId, name, reason, photoUrl }) => ({ userId, name, reason, photoUrl })),
@@ -76,7 +68,7 @@ export default function CategoryDialog({ category, nextOrder = 0, trigger }) {
       setOpen(false);
       if (!editing) {
         setStep(1);
-        setForm(initialForm(null, nextOrder + 1));
+        setForm(initialForm(null));
         setNominees([]);
       }
       router.invalidate();
@@ -88,88 +80,87 @@ export default function CategoryDialog({ category, nextOrder = 0, trigger }) {
   };
 
   const submitLabel = () => {
-    if (editing) return "Guardar";
+    if (editing) return "Guardar cambios";
     return step === 1 ? "Siguiente: nominados" : "Crear categoría";
   };
 
   const missingNominees = step === 2 && nominees.length < MIN_NOMINEES;
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
-        {trigger || <Button>Nueva categoría</Button>}
-      </DialogTrigger>
-      <DialogContent
-        className={cn(
-          "max-h-[90dvh] grid-cols-[minmax(0,1fr)] overflow-y-auto border-border/70 bg-card [color-scheme:dark]",
-          step === 2 ? "sm:max-w-3xl" : "sm:max-w-lg",
-        )}
-      >
-        <DialogHeader>
-          <DialogTitle className="font-display text-2xl">
-            {editing ? "Editar categoría" : "Nueva categoría"}
-          </DialogTitle>
-          <DialogDescription className={editing ? "sr-only" : undefined}>
-            {editing && "Cambia los datos de la categoría."}
-            {!editing && step === 1 && "Paso 1 de 2: la categoría"}
-            {!editing && step === 2 && `Paso 2 de 2: nominados para ${form.emoji} ${form.title.trim()}`}
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={submit} className="mt-2 space-y-4">
-          {step === 1 ? (
-            <>
-              <div className="space-y-2">
-                <Label htmlFor="cat-title">Categoría</Label>
-                <Input
-                  id="cat-title"
-                  value={form.title}
-                  onChange={set("title")}
-                  placeholder="El premio a la máxima flojera"
-                  maxLength={60}
-                  required
-                />
-              </div>
-              <EmojiField
-                value={form.emoji}
-                onChange={(emoji) => setForm((previous) => ({ ...previous, emoji }))}
-              />
-              <div className="space-y-2">
-                <Label htmlFor="cat-desc">Descripción</Label>
-                <Textarea
-                  id="cat-desc"
-                  value={form.description}
-                  onChange={set("description")}
-                  placeholder="Se otorga a quien…"
-                  rows={3}
-                  maxLength={180}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="cat-order">Orden</Label>
-                <Input id="cat-order" type="number" min={0} value={form.order} onChange={set("order")} />
-              </div>
-            </>
-          ) : (
-            <NomineePicker
-              value={nominees}
-              onChange={setNominees}
-              min={MIN_NOMINEES}
-              onBusyChange={setUploading}
-            />
-          )}
-          <div className="flex gap-2">
-            {step === 2 && (
-              <Button type="button" variant="outline" onClick={() => setStep(1)} disabled={saving || uploading}>
-                Atrás
-              </Button>
-            )}
-            <Button type="submit" disabled={saving || uploading || missingNominees} className="flex-1">
-              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              {submitLabel()}
-            </Button>
+    <FormDialog
+      open={open}
+      onOpenChange={handleOpenChange}
+      trigger={trigger || <Button>Nueva categoría</Button>}
+      title={editing ? "Editar categoría" : "Nueva categoría"}
+      description={
+        step === 2 ? `${form.emoji} ${form.title.trim()}` : "Así se verá en la página de nominados."
+      }
+      onSubmit={submit}
+      submitLabel={submitLabel()}
+      saving={saving}
+      disabled={uploading || !form.title.trim() || missingNominees}
+      secondary={
+        step === 2 ? (
+          <Button type="button" variant="outline" className="h-11" onClick={() => setStep(1)} disabled={saving || uploading}>
+            Atrás
+          </Button>
+        ) : undefined
+      }
+      className={step === 2 ? "sm:max-w-3xl" : "sm:max-w-lg"}
+    >
+      {!editing && (
+        <ol className="mb-5 grid grid-cols-2 gap-2">
+          {STEPS.map((label, index) => (
+            <li
+              key={label}
+              aria-current={step === index + 1 ? "step" : undefined}
+              className={cn(
+                "border-t-2 pt-1.5 text-sm transition-colors",
+                step > index ? "border-primary text-foreground" : "border-border text-muted-foreground",
+              )}
+            >
+              {index + 1}. {label}
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {step === 1 ? (
+        <div className="space-y-5">
+          <div className="rounded-sm border border-primary/25 bg-background px-4 py-6 text-center">
+            <span key={form.emoji} aria-hidden="true" className="inline-block text-5xl duration-300 animate-in zoom-in-50 spin-in-12">
+              {form.emoji}
+            </span>
+            <p className={cn("mt-2 break-words font-display text-3xl leading-tight", form.title ? "gold-text pb-1" : "text-muted-foreground")}>
+              {form.title || "Nombre de la categoría"}
+            </p>
           </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+          <Field id="cat-title" label="Nombre" value={form.title} max={60}>
+            <Input
+              id="cat-title"
+              value={form.title}
+              onChange={(event) => set("title", event.target.value)}
+              placeholder="El premio a la máxima flojera"
+              maxLength={60}
+              className="h-11"
+              required
+            />
+          </Field>
+          <EmojiField value={form.emoji} onChange={(emoji) => set("emoji", emoji)} />
+          <Field id="cat-desc" label="Descripción (opcional)" value={form.description} max={180}>
+            <Textarea
+              id="cat-desc"
+              value={form.description}
+              onChange={(event) => set("description", event.target.value)}
+              placeholder="Se otorga a quien…"
+              rows={3}
+              maxLength={180}
+            />
+          </Field>
+        </div>
+      ) : (
+        <NomineePicker value={nominees} onChange={setNominees} min={MIN_NOMINEES} onBusyChange={setUploading} />
+      )}
+    </FormDialog>
   );
 }

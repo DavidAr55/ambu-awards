@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { ChevronDown, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import { deleteCategory as deleteCategoryFn, deleteNominee as deleteNomineeFn } from "@/lib/api-fns";
 import { Button } from "@/components/ui/button";
-import NomineeAvatar from "@/components/nominee/NomineeAvatar";
+import { POSTER_SHAPE, PosterFace } from "@/components/nominee/NomineePoster";
 import { cn } from "@/lib/utils";
 import { MIN_NOMINEES } from "@/lib/nominees";
 import CategoryDialog from "./CategoryDialog";
@@ -12,7 +12,8 @@ import NomineeDialog from "./NomineeDialog";
 import AddNomineesDialog from "./AddNomineesDialog";
 import ConfirmDelete from "./ConfirmDelete";
 
-export default function CategoryRow({ category }) {
+// `handle` are the drag props from the list; `order` is the category's position on the ballot.
+export default function CategoryRow({ category, order, handle }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
@@ -38,10 +39,18 @@ export default function CategoryRow({ category }) {
 
   return (
     <div className="overflow-hidden rounded-sm border border-primary/25 card-gold">
-      <div className="flex items-center gap-2 p-4">
+      <div className="flex items-center gap-1 p-3 sm:gap-2 sm:p-4">
+        <span
+          {...handle}
+          aria-label={`Mover ${category.title}`}
+          className="shrink-0 cursor-grab rounded-sm p-1 text-muted-foreground transition-colors hover:text-primary active:cursor-grabbing"
+        >
+          <GripVertical className="h-5 w-5" />
+        </span>
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
           className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
           <span
@@ -67,6 +76,7 @@ export default function CategoryRow({ category }) {
 
         <CategoryDialog
           category={category}
+          order={order}
           trigger={
             <Button variant="ghost" size="icon" aria-label="Editar categoría">
               <Pencil className="h-4 w-4" />
@@ -86,22 +96,22 @@ export default function CategoryRow({ category }) {
 
       {open && (
         <div className="border-t border-border/50 p-4">
-          <div className="space-y-2">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
             {category.nominees.map((nominee) => (
-              <div key={nominee.id} className="flex items-center gap-3 rounded-sm border border-border/50 bg-background/40 px-3 py-2">
-                <NomineeAvatar name={nominee.name} photoUrl={nominee.photo_url} size="sm" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] text-foreground">{nominee.name}</p>
-                  {nominee.reason && (
-                    <p className="truncate text-sm text-muted-foreground">{nominee.reason}</p>
-                  )}
-                </div>
+              <li key={nominee.id} className="relative">
                 <NomineeDialog
                   nominee={nominee}
                   trigger={
-                    <Button variant="ghost" size="icon" aria-label="Editar nominado">
-                      <Pencil className="h-3.5 w-3.5" />
-                    </Button>
+                    <button
+                      type="button"
+                      aria-label={`Editar a ${nominee.name}`}
+                      className={cn(POSTER_SHAPE, "group transition hover:-translate-y-1 hover:border-primary")}
+                    >
+                      <PosterFace name={nominee.name} photoUrl={nominee.photo_url} />
+                      <span className="absolute inset-0 flex items-center justify-center gap-2 bg-black/60 text-sm text-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                        <Pencil className="h-4 w-4" /> Editar
+                      </span>
+                    </button>
                   }
                 />
                 <ConfirmDelete
@@ -110,20 +120,21 @@ export default function CategoryRow({ category }) {
                   onConfirm={() => deleteNominee(nominee)}
                 >
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="icon"
-                    aria-label="Eliminar nominado"
+                    aria-label={`Eliminar a ${nominee.name}`}
                     disabled={category.nominees.length <= MIN_NOMINEES}
+                    className="absolute right-0 top-0 h-9 w-9 rounded-full bg-card"
                   >
                     <Trash2 className="h-3.5 w-3.5 text-destructive" />
                   </Button>
                 </ConfirmDelete>
-              </div>
+              </li>
             ))}
-            {category.nominees.length === 0 && (
-              <p className="text-sm text-muted-foreground">Todavía no hay nominados en esta categoría.</p>
-            )}
-          </div>
+          </ul>
+          {category.nominees.length === 0 && (
+            <p className="text-sm text-muted-foreground">Todavía no hay nominados en esta categoría.</p>
+          )}
 
           <div className="mt-4">
             {category.nominees.length === MIN_NOMINEES && (

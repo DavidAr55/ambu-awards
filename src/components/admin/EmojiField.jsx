@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 const EmojiPicker = lazy(() => import("emoji-picker-react"));
 const loadSpanishEmojis = () => import("emoji-picker-react/data/emojis-es-mx");
 
-const SUGGESTIONS = ["🏆", "👑", "😴", "⏰", "😂", "🍕", "☕", "🎤", "💃", "🤓"];
+const SUGGESTIONS = ["🏆", "👑", "😴", "⏰", "😂", "🍕", "☕", "🎤", "💃", "🤓", "💻", "🔥"];
 
 const LABELS = {
   searchPlaceholder: "Buscar emoji…",
@@ -23,6 +23,7 @@ const LABELS = {
 
 const loading = <p className="py-8 text-center text-sm text-muted-foreground">Cargando emojis…</p>;
 
+// The suggestions keep their place when one is picked; the chosen emoji shows in the preview above.
 export default function EmojiField({ value, onChange }) {
   const [open, setOpen] = useState(false);
 
@@ -35,7 +36,7 @@ export default function EmojiField({ value, onChange }) {
     <div className="space-y-2">
       <Label>Emoji</Label>
       <div className="flex flex-wrap gap-1.5">
-        {[...new Set([value, ...SUGGESTIONS])].map((emoji) => (
+        {SUGGESTIONS.map((emoji) => (
           <button
             key={emoji}
             type="button"
@@ -43,8 +44,8 @@ export default function EmojiField({ value, onChange }) {
             aria-pressed={emoji === value}
             onClick={() => choose(emoji)}
             className={cn(
-              "flex h-10 w-10 items-center justify-center rounded-sm border border-border/70 text-xl transition-colors hover:border-primary/60",
-              emoji === value && "border-primary bg-primary/15",
+              "flex h-11 w-11 items-center justify-center rounded-sm border border-border text-xl transition hover:scale-110 hover:border-primary/60",
+              emoji === value && "border-primary bg-primary/20",
             )}
           >
             {emoji}
@@ -54,7 +55,7 @@ export default function EmojiField({ value, onChange }) {
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((current) => !current)}
-          className="h-10 rounded-sm border border-dashed border-border/70 px-3 text-sm text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground"
+          className="h-11 rounded-sm border border-dashed border-input px-3 text-sm text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground"
         >
           {open ? "Cerrar" : "Ver todos"}
         </button>

@@ -1,19 +1,10 @@
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
 import { addNominees } from "@/lib/api-fns";
 import { MIN_NOMINEES } from "@/lib/nominees";
 import NomineePicker from "@/components/nominee/NomineePicker";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import FormDialog from "./FormDialog";
 
 // Nominates one or several people in an existing category.
 export default function AddNomineesDialog({ category, trigger }) {
@@ -52,29 +43,25 @@ export default function AddNomineesDialog({ category, trigger }) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="max-h-[90dvh] grid-cols-[minmax(0,1fr)] overflow-y-auto [color-scheme:dark] border-border/70 bg-card sm:max-w-3xl">
-        <DialogHeader>
-          <DialogTitle className="font-display text-2xl">Agregar nominados</DialogTitle>
-          <DialogDescription>
-            {category.emoji} {category.title}
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={submit} className="mt-2 space-y-4">
-          <NomineePicker
-            value={selected}
-            onChange={setSelected}
-            min={min}
-            nominees={category.nominees}
-            onBusyChange={setUploading}
-          />
-          <Button type="submit" disabled={saving || uploading || selected.length < min} className="w-full">
-            {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            {selected.length > 1 ? `Nominar a ${selected.length} personas` : "Nominar"}
-          </Button>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <FormDialog
+      open={open}
+      onOpenChange={setOpen}
+      trigger={trigger}
+      title="Agregar nominados"
+      description={`${category.emoji} ${category.title}`}
+      onSubmit={submit}
+      submitLabel={selected.length > 1 ? `Nominar a ${selected.length} personas` : "Nominar"}
+      saving={saving}
+      disabled={uploading || selected.length < min}
+      className="sm:max-w-3xl"
+    >
+      <NomineePicker
+        value={selected}
+        onChange={setSelected}
+        min={min}
+        nominees={category.nominees}
+        onBusyChange={setUploading}
+      />
+    </FormDialog>
   );
 }

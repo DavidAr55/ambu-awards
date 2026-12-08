@@ -3,7 +3,7 @@ import { getBoard } from "@/lib/api-fns";
 import PageHeader from "@/components/site/PageHeader";
 import CeremonySettings from "@/components/admin/CeremonySettings";
 import CategoryDialog from "@/components/admin/CategoryDialog";
-import CategoryRow from "@/components/admin/CategoryRow";
+import CategoryList from "@/components/admin/CategoryList";
 import ResetVotes from "@/components/admin/ResetVotes";
 
 export const Route = createFileRoute("/_authed/admin")({
@@ -27,6 +27,8 @@ function AdminPage() {
     );
   }
 
+  const nextOrder = Math.max(-1, ...categories.map((category, index) => category.order ?? index)) + 1;
+
   return (
     <>
       <PageHeader
@@ -43,22 +45,13 @@ function AdminPage() {
             <div>
               <h2 className="font-display text-2xl text-foreground">Categorías y nominados</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Al menos dos nominados por categoría. Toca una categoría para ver su lista.
+                Al menos dos nominados por categoría. Toca una categoría para ver su lista y arrástrala para cambiar su lugar.
               </p>
             </div>
-            <CategoryDialog nextOrder={categories.length} />
+            <CategoryDialog order={nextOrder} />
           </div>
 
-          <div className="mt-5 space-y-3">
-            {categories.map((category) => (
-              <CategoryRow key={category.id} category={category} />
-            ))}
-            {categories.length === 0 && (
-              <p className="rounded-sm border border-dashed border-border/70 px-4 py-8 text-center text-sm text-muted-foreground">
-                Aún no hay categorías. Crea la primera para arrancar la gala.
-              </p>
-            )}
-          </div>
+          <CategoryList categories={categories} />
         </section>
 
         <ResetVotes />
