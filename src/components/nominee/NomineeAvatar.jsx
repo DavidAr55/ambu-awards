@@ -7,7 +7,7 @@ const SIZES = {
   lg: "h-36 w-28 rounded-t-full rounded-b-[2px] text-4xl outline outline-1 outline-offset-[4px] outline-primary/30 m-[5px]",
 };
 
-function initials(name = "") {
+export function initials(name = "") {
   return name
     .split(" ")
     .filter(Boolean)

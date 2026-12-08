@@ -1,7 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { MotionConfig } from "framer-motion";
 import { getBoard } from "@/lib/api-fns";
 import PageHeader from "@/components/site/PageHeader";
-import NomineeTile from "@/components/nominee/NomineeTile";
+import CategoryStage from "@/components/nominee/CategoryStage";
 
 export const Route = createFileRoute("/_site/nominees")({
   head: () => ({
@@ -17,44 +18,41 @@ export const Route = createFileRoute("/_site/nominees")({
 function NomineesPage() {
   const { categories, nomineeCount } = Route.useLoaderData();
 
+  const jumpTo = (id) => document.getElementById(`categoria-${id}`)?.scrollIntoView();
+
   return (
-    <>
-      <PageHeader
-        kicker="La clase del año"
-        title="Nominados"
-        subtitle={`${nomineeCount} nombres compitiendo por el honor más dudoso de las PUTAs.`}
-      />
+    <MotionConfig reducedMotion="user">
+      <div className="relative isolate overflow-hidden">
+        <div aria-hidden="true" className="searchlight left-[12%]" />
+        <div aria-hidden="true" className="searchlight searchlight-right right-[12%]" />
+        <PageHeader
+          kicker="La clase del año"
+          title="Nominados"
+          subtitle={`${nomineeCount} nombres compitiendo por el honor más dudoso de las PUTAs.`}
+        />
+      </div>
 
-      <div className="mx-auto max-w-5xl space-y-14 px-6 py-14 md:py-16">
+      {categories.length > 1 && (
+        <nav aria-label="Ir a una categoría" className="mx-auto flex max-w-5xl flex-wrap justify-center gap-2 px-6 pt-8">
+          {categories.map((category) => (
+            <button
+              key={category.id}
+              type="button"
+              onClick={() => jumpTo(category.id)}
+              className="rounded-full border border-primary/30 px-4 py-1.5 text-sm text-muted-foreground transition hover:-translate-y-1 hover:border-primary hover:text-primary"
+            >
+              <span aria-hidden="true" className="mr-1.5">{category.emoji}</span>
+              {category.title}
+            </button>
+          ))}
+        </nav>
+      )}
+
+      <div className="mx-auto max-w-6xl space-y-24 overflow-x-clip px-4 py-16 sm:px-6 md:space-y-32 md:py-24">
         {categories.map((category) => (
-          <section key={category.id}>
-            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-primary/25 pb-4">
-              <div className="flex items-center gap-3">
-                <span
-                  aria-hidden="true"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/40 text-lg [filter:grayscale(1)_sepia(0.7)_saturate(2)]"
-                >
-                  {category.emoji}
-                </span>
-                <h2 className="font-display text-3xl text-foreground">{category.title}</h2>
-              </div>
-              <Link
-                to="/categories/$categoryId"
-                params={{ categoryId: category.id }}
-                className="text-[15px] text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
-              >
-                Votar en esta categoría
-              </Link>
-            </div>
-
-            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
-              {category.nominees.map((nominee) => (
-                <NomineeTile key={nominee.id} nominee={nominee} />
-              ))}
-            </div>
-          </section>
+          <CategoryStage key={category.id} category={category} />
         ))}
       </div>
-    </>
+    </MotionConfig>
   );
 }

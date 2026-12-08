@@ -119,3 +119,124 @@
     scroll-behavior: auto;
   }
 }
+
+/* Nominee posters: reflectors, foil and the spotlight that follows the one being looked at. */
+@layer components {
+  .searchlight {
+    @apply pointer-events-none absolute top-0 -z-10 h-[140%] w-40 origin-top;
+    background: linear-gradient(180deg, hsl(43 70% 70% / 0.28), transparent 85%);
+    clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+    animation: searchlight 7s ease-in-out infinite alternate;
+  }
+
+  .searchlight-right {
+    animation-delay: -7s;
+  }
+
+  .stage-light {
+    background: radial-gradient(ellipse 45% 60% at 50% 30%, hsl(var(--primary) / 0.14), transparent 70%);
+  }
+
+  .poster {
+    transition: filter 0.35s, transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+
+  .poster-frame {
+    transition: box-shadow 0.35s, border-color 0.35s;
+  }
+
+  .poster-photo {
+    transition: transform 0.6s ease-out;
+  }
+
+  .poster-reason {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.35s ease-out;
+  }
+
+  .poster-glare {
+    opacity: 0;
+    mix-blend-mode: screen;
+    transition: opacity 0.3s;
+  }
+
+  .poster-sweep {
+    background: linear-gradient(115deg, transparent 35%, rgb(255 240 195 / 0.45) 50%, transparent 65%);
+    transform: translateX(-130%);
+  }
+
+  .showcase-rays {
+    background: repeating-conic-gradient(hsl(var(--primary) / 0.13) 0deg 4deg, transparent 4deg 15deg);
+    -webkit-mask-image: radial-gradient(circle, #000 5%, transparent 45%);
+    mask-image: radial-gradient(circle, #000 5%, transparent 45%);
+    translate: -50% -50%;
+    animation: turn 60s linear infinite;
+  }
+
+  /* Only with a real pointer: on touch screens the reason stays visible. */
+  @media (hover: hover) {
+    .poster-frame .poster-reason {
+      grid-template-rows: 0fr;
+    }
+
+    .poster-frame:hover .poster-reason,
+    .poster-frame:focus-visible .poster-reason {
+      grid-template-rows: 1fr;
+    }
+
+    .poster:hover {
+      transform: translateY(-14px) scale(1.07);
+      position: relative;
+      z-index: 10;
+    }
+
+    .stage:has(.poster:hover) .poster:not(:hover) {
+      filter: brightness(0.4) saturate(0.35);
+      transform: scale(0.95);
+    }
+
+    .poster-frame:hover {
+      border-color: hsl(var(--primary));
+      box-shadow: 0 30px 70px -20px hsl(var(--primary) / 0.7);
+    }
+
+    .poster-frame:hover .poster-photo {
+      transform: scale(1.12);
+    }
+
+    .poster-frame:hover .poster-glare {
+      opacity: 1;
+    }
+
+    .poster-frame:hover .poster-sweep {
+      transform: translateX(130%);
+      transition: transform 0.8s ease-out;
+    }
+  }
+}
+
+@keyframes searchlight {
+  from { transform: rotate(-24deg); }
+  to { transform: rotate(24deg); }
+}
+
+@keyframes turn {
+  to { rotate: 1turn; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .searchlight,
+  .showcase-rays {
+    animation: none;
+  }
+
+  .poster,
+  .poster:hover,
+  .poster-photo,
+  .poster-frame:hover .poster-photo,
+  .poster-sweep {
+    transform: none !important;
+    transition: none !important;
+  }
+}
