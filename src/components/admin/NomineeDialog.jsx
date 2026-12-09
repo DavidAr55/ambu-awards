@@ -33,6 +33,8 @@ export default function NomineeDialog({ nominee, trigger }) {
 
   const saved = initialForm(nominee);
   const changed = Object.keys(saved).some((key) => saved[key] !== form[key]);
+  // A guest has no name of their own to fall back on.
+  const missingName = nominee.guest && !form.name.trim();
 
   // Reopening always starts from what is saved.
   const handleOpenChange = (next) => {
@@ -61,11 +63,11 @@ export default function NomineeDialog({ nominee, trigger }) {
       onOpenChange={handleOpenChange}
       trigger={trigger}
       title="Editar nominado"
-      description={fullName ?? nominee.name}
+      description={nominee.guest ? "Invitado, sin número de empleado" : (fullName ?? nominee.name)}
       onSubmit={save}
       submitLabel="Guardar cambios"
       saving={saving}
-      disabled={uploading || !changed}
+      disabled={uploading || !changed || missingName}
       className="sm:max-w-2xl"
     >
       <div className="grid gap-6 sm:grid-cols-[13rem_minmax(0,1fr)]">
@@ -114,7 +116,7 @@ export default function NomineeDialog({ nominee, trigger }) {
                   Usar su nombre completo
                 </button>
               ) : (
-                "Puede ser un apodo."
+                nominee.guest ? "Obligatorio para un invitado." : "Puede ser un apodo."
               )
             }
           >
@@ -123,7 +125,9 @@ export default function NomineeDialog({ nominee, trigger }) {
               value={form.name}
               onChange={(event) => set("name", event.target.value)}
               maxLength={60}
-              placeholder="Vacío: su nombre completo"
+              placeholder={nominee.guest ? "Nombre del invitado" : "Vacío: su nombre completo"}
+              required={nominee.guest}
+              aria-invalid={missingName}
               className="h-11"
             />
           </Field>

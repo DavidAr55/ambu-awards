@@ -3,7 +3,7 @@ import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { saveCategory } from "@/lib/api-fns";
 import { cn } from "@/lib/utils";
-import { MIN_NOMINEES } from "@/lib/nominees";
+import { hasUnnamedGuest, MIN_NOMINEES } from "@/lib/nominees";
 import NomineePicker from "@/components/nominee/NomineePicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -84,7 +84,7 @@ export default function CategoryDialog({ category, order = 0, trigger }) {
     return step === 1 ? "Siguiente: nominados" : "Crear categoría";
   };
 
-  const missingNominees = step === 2 && nominees.length < MIN_NOMINEES;
+  const missingNominees = step === 2 && (nominees.length < MIN_NOMINEES || hasUnnamedGuest(nominees));
 
   return (
     <FormDialog

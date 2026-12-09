@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { ChevronDown, GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, Crown, GripVertical, Pencil, Plus, Trash2, UserPlus } from "lucide-react";
 import { deleteCategory as deleteCategoryFn, deleteNominee as deleteNomineeFn } from "@/lib/api-fns";
 import { Button } from "@/components/ui/button";
 import { POSTER_SHAPE, PosterFace } from "@/components/nominee/NomineePoster";
@@ -10,12 +10,15 @@ import { MIN_NOMINEES } from "@/lib/nominees";
 import CategoryDialog from "./CategoryDialog";
 import NomineeDialog from "./NomineeDialog";
 import AddNomineesDialog from "./AddNomineesDialog";
+import SurpriseWinnerDialog from "./SurpriseWinnerDialog";
+import NomineeAvatar from "@/components/nominee/NomineeAvatar";
 import ConfirmDelete from "./ConfirmDelete";
 
 // `handle` are the drag props from the list; `order` is the category's position on the ballot.
 export default function CategoryRow({ category, order, handle }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const surprise = category.surpriseWinner;
 
   const deleteCategory = async () => {
     try {
@@ -64,6 +67,11 @@ export default function CategoryRow({ category, order, handle }) {
             <span className="block text-sm text-muted-foreground">
               {category.nominees.length} nominado{category.nominees.length === 1 ? "" : "s"}
               {category.nominees.length < MIN_NOMINEES && ` — faltan para el mínimo de ${MIN_NOMINEES}`}
+              {surprise && (
+                <span className="ml-2 inline-flex items-center gap-1 text-primary">
+                  <Crown aria-hidden="true" className="h-3.5 w-3.5" /> Ganador sorpresa
+                </span>
+              )}
             </span>
           </span>
           <ChevronDown
@@ -108,6 +116,20 @@ export default function CategoryRow({ category, order, handle }) {
                       className={cn(POSTER_SHAPE, "group transition hover:-translate-y-1 hover:border-primary")}
                     >
                       <PosterFace name={nominee.name} photoUrl={nominee.photo_url} />
+                      {(nominee.guest || surprise?.id === nominee.id) && (
+                        <span className="absolute inset-x-0 top-6 flex flex-col items-center gap-1">
+                          {surprise?.id === nominee.id && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
+                              <Crown aria-hidden="true" className="h-3 w-3" /> Ganador
+                            </span>
+                          )}
+                          {nominee.guest && (
+                            <span className="inline-flex items-center gap-1 rounded-full border border-primary/50 bg-black/70 px-2 py-0.5 text-xs text-primary">
+                              <UserPlus aria-hidden="true" className="h-3 w-3" /> Invitado
+                            </span>
+                          )}
+                        </span>
+                      )}
                       <span className="absolute inset-0 flex items-center justify-center gap-2 bg-black/60 text-sm text-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                         <Pencil className="h-4 w-4" /> Editar
                       </span>
@@ -135,6 +157,32 @@ export default function CategoryRow({ category, order, handle }) {
           {category.nominees.length === 0 && (
             <p className="text-sm text-muted-foreground">Todavía no hay nominados en esta categoría.</p>
           )}
+
+          <div className="mt-5 flex flex-wrap items-center gap-3 rounded-sm border border-dashed border-primary/30 px-3 py-2.5">
+            <Crown aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
+            {surprise ? (
+              <span className="flex min-w-0 flex-1 items-center gap-2 text-sm text-foreground">
+                <NomineeAvatar name={surprise.name} photoUrl={surprise.photo_url} size="sm" />
+                <span className="min-w-0">
+                  <span className="block truncate">Gana {surprise.name}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {surprise.on_ballot ? "De la boleta" : "Fuera de la boleta"}
+                    {surprise.guest && " · invitado"} · sin importar los votos
+                  </span>
+                </span>
+              </span>
+            ) : (
+              <span className="min-w-0 flex-1 text-sm text-muted-foreground">Sin ganador sorpresa: deciden los votos.</span>
+            )}
+            <SurpriseWinnerDialog
+              category={category}
+              trigger={
+                <Button variant="ghost" size="sm">
+                  {surprise ? "Cambiar" : "Definir ganador sorpresa"}
+                </Button>
+              }
+            />
+          </div>
 
           <div className="mt-4">
             {category.nominees.length === MIN_NOMINEES && (

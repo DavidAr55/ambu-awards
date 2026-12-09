@@ -79,14 +79,16 @@ export const saveCeremony = validated(
   (data) => api("/admin/ceremony", { method: "PUT", body: data }),
 );
 
-// A person being nominated.
-const newNominee = z.object({
-  userId: z.number().int(),
-  // Name on the ballot; empty means the person's own.
-  name: z.string().trim().max(60),
-  reason: z.string().max(180),
-  photoUrl: z.string().max(300_000),
-});
+// A person being nominated. A guest, someone without an employee number, has no userId.
+const newNominee = z
+  .object({
+    userId: z.number().int().nullable(),
+    // Name on the ballot; empty means the person's own, so a guest always needs one.
+    name: z.string().trim().max(60),
+    reason: z.string().max(180),
+    photoUrl: z.string().max(300_000),
+  })
+  .refine((nominee) => nominee.userId !== null || nominee.name, { message: "Escribe el nombre del invitado" });
 const newNominees = z.array(newNominee);
 
 const toApiNominee = ({ userId, name, reason, photoUrl }) => ({ user_id: userId, name, reason, photo_url: photoUrl });
@@ -117,6 +119,20 @@ export const addNominees = validated(z.object({ categoryId: id, nominees: newNom
 export const updateNominee = validated(
   z.object({ id, name: z.string().trim().max(60), reason: z.string().max(180), photoUrl: z.string().max(300_000) }),
   (data) => save("nominees", data.id, { name: data.name, reason: data.reason, photo_url: data.photoUrl }),
+);
+
+// The winner of a category whatever the votes say: a nominee on the ballot, or someone kept off it.
+export const setSurpriseWinner = validated(
+  z.union([z.object({ categoryId: id, nomineeId: id }), z.object({ categoryId: id, nominee: newNominee })]),
+  (data) =>
+    api(`/admin/categories/${data.categoryId}/surprise-winner`, {
+      method: "PUT",
+      body: data.nomineeId ? { nominee_id: data.nomineeId } : { nominee: toApiNominee(data.nominee) },
+    }),
+);
+
+export const clearSurpriseWinner = validated(z.object({ categoryId: id }), (data) =>
+  api(`/admin/categories/${data.categoryId}/surprise-winner`, { method: "DELETE" }),
 );
 
 export const deleteNominee = validated(z.object({ id }), (data) => remove("nominees", data.id));

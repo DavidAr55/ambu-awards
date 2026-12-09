@@ -45,7 +45,7 @@ function CeremonyPage() {
           )}
           <div className="grid gap-5 md:grid-cols-2">
             {results.categories.map((category) => (
-              <WinnerCard key={category.id} category={category} />
+              <WinnerCard key={category.id} category={category} isAdmin={results.isAdmin} />
             ))}
           </div>
         </div>

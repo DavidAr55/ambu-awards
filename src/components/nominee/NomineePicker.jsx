@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Camera, Plus, Search, TriangleAlert, X } from "lucide-react";
+import { Camera, Plus, Search, TriangleAlert, UserPlus, X } from "lucide-react";
 import { getUsers } from "@/lib/api-fns";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -14,14 +14,17 @@ const normalize = (text) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "")
 let entryCount = 0;
 
 // Searches the registered users and builds a list of entries, each with an optional ballot name,
-// reason and photo. `value` is a list of { key, userId, fullName, name, reason, photoUrl }.
-export default function NomineePicker({ value, onChange, min = 0, nominees = [], onBusyChange }) {
+// reason and photo. Guests, people without an employee number, are added by name and have a null userId.
+// `value` is a list of { key, userId, fullName, name, reason, photoUrl }.
+// With `single`, picking someone replaces the current entry instead of adding another.
+export default function NomineePicker({ value, onChange, min = 0, nominees = [], onBusyChange, single = false }) {
   const [search, setSearch] = useState("");
   const { data, error, isPending } = useQuery({ queryKey: ["users"], queryFn: () => getUsers() });
 
   // How many entries each person already has, saved or being added.
   const times = new Map();
   for (const userId of [...nominees.map((nominee) => nominee.user_id), ...value.map((nominee) => nominee.userId)]) {
+    if (userId === null) continue;
     times.set(userId, (times.get(userId) ?? 0) + 1);
   }
   const words = normalize(search).split(/\s+/).filter(Boolean);
@@ -33,7 +36,15 @@ export default function NomineePicker({ value, onChange, min = 0, nominees = [],
   const add = (user) => {
     entryCount += 1;
     const entry = { key: entryCount, userId: user.id, fullName: user.full_name, name: "", reason: "", photoUrl: "" };
-    onChange((current) => [...current, entry]);
+    onChange((current) => (single ? [entry] : [...current, entry]));
+    setSearch("");
+  };
+
+  // What was typed in the search becomes the guest's name.
+  const addGuest = () => {
+    entryCount += 1;
+    const entry = { key: entryCount, userId: null, fullName: "", name: search.trim().slice(0, 60), reason: "", photoUrl: "" };
+    onChange((current) => (single ? [entry] : [...current, entry]));
     setSearch("");
   };
 
@@ -67,19 +78,21 @@ export default function NomineePicker({ value, onChange, min = 0, nominees = [],
           />
         </div>
 
-        <p aria-live="polite" className="text-sm text-muted-foreground">
-          {value.length} seleccionado{value.length === 1 ? "" : "s"}
-          {value.length < min && ` — elige al menos ${min}`}
-        </p>
+        {!single && (
+          <p aria-live="polite" className="text-sm text-muted-foreground">
+            {value.length} seleccionado{value.length === 1 ? "" : "s"}
+            {value.length < min && ` — elige al menos ${min}`}
+          </p>
+        )}
 
-        {total > RECOMMENDED_NOMINEES && (
+        {!single && total > RECOMMENDED_NOMINEES && (
           <p role="status" className="flex gap-2 rounded-sm border border-primary/40 bg-primary/10 px-3 py-2 text-sm text-primary">
             <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
             La categoría quedará con {total} nominados, más de los {RECOMMENDED_NOMINEES} recomendados. Puedes continuar.
           </p>
         )}
 
-        <ul className="h-48 overflow-y-auto md:h-[23rem] rounded-sm border border-border/70 bg-background/40 p-1">
+        <ul className="h-48 overflow-y-auto md:h-[20rem] rounded-sm border border-border/70 bg-background/40 p-1">
           {matches.map((user) => {
             const count = times.get(user.id) ?? 0;
             return (
@@ -106,6 +119,18 @@ export default function NomineePicker({ value, onChange, min = 0, nominees = [],
             </li>
           )}
         </ul>
+
+        <button
+          type="button"
+          onClick={addGuest}
+          className="flex w-full items-center gap-3 rounded-sm border border-dashed border-primary/40 px-3 py-2.5 text-left text-[15px] text-primary transition-colors hover:bg-primary/10"
+        >
+          <UserPlus aria-hidden="true" className="h-4 w-4 shrink-0" />
+          <span className="min-w-0 flex-1 truncate">
+            {search.trim() ? `Agregar a «${search.trim()}» como invitado` : "Agregar un invitado"}
+          </span>
+        </button>
+        <p className="-mt-1 text-xs text-muted-foreground">Invitados: gente de fuera, sin número de empleado.</p>
       </div>
 
       <div className="flex min-w-0 flex-col gap-2">
@@ -113,7 +138,7 @@ export default function NomineePicker({ value, onChange, min = 0, nominees = [],
           <div key={nominee.key} className="flex gap-3 rounded-sm border border-primary/30 bg-background/40 p-2.5 duration-300 animate-in fade-in-0 slide-in-from-left-4">
             <PhotoDrop
               id={`photo-${nominee.key}`}
-              label={`${nominee.photoUrl ? "Cambiar" : "Subir"} foto de ${nominee.name || nominee.fullName}`}
+              label={`${nominee.photoUrl ? "Cambiar" : "Subir"} foto de ${nominee.name || nominee.fullName || "el invitado"}`}
               onChange={(photoUrl) => update(nominee.key, { photoUrl })}
               onBusyChange={onBusyChange}
               className="w-20 shrink-0 self-stretch rounded-b-sm rounded-t-[999px] border border-primary/40"
@@ -129,10 +154,17 @@ export default function NomineePicker({ value, onChange, min = 0, nominees = [],
             </PhotoDrop>
             <div className="min-w-0 flex-1 space-y-2">
               <div className="flex items-center gap-2">
-                <p className="min-w-0 flex-1 truncate text-[15px] text-foreground">{nominee.fullName}</p>
+                {nominee.userId === null ? (
+                  <p className="min-w-0 flex-1 truncate text-[15px] text-primary">
+                    <UserPlus aria-hidden="true" className="mr-1.5 inline h-4 w-4 -translate-y-px" />
+                    Invitado
+                  </p>
+                ) : (
+                  <p className="min-w-0 flex-1 truncate text-[15px] text-foreground">{nominee.fullName}</p>
+                )}
                 <button
                   type="button"
-                  aria-label={`Quitar a ${nominee.name || nominee.fullName}`}
+                  aria-label={`Quitar a ${nominee.name || nominee.fullName || "el invitado"}`}
                   onClick={() => remove(nominee.key)}
                   className="rounded-sm p-1.5 text-muted-foreground transition-colors hover:text-destructive"
                 >
@@ -140,8 +172,11 @@ export default function NomineePicker({ value, onChange, min = 0, nominees = [],
                 </button>
               </div>
               <Input
-                aria-label={`Nombre en la boleta para ${nominee.fullName}`}
-                placeholder="Apodo en la boleta (opcional)"
+                aria-label={nominee.userId === null ? "Nombre del invitado" : `Nombre en la boleta para ${nominee.fullName}`}
+                placeholder={nominee.userId === null ? "Nombre del invitado" : "Apodo en la boleta (opcional)"}
+                aria-invalid={nominee.userId === null && !nominee.name.trim()}
+                required={nominee.userId === null}
+                autoFocus={nominee.userId === null && !nominee.name}
                 value={nominee.name}
                 onChange={(event) => update(nominee.key, { name: event.target.value })}
                 onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}
@@ -149,7 +184,7 @@ export default function NomineePicker({ value, onChange, min = 0, nominees = [],
                 className="bg-background/60"
               />
               <Input
-                aria-label={`Razón para nominar a ${nominee.name || nominee.fullName}`}
+                aria-label={`Razón para nominar a ${nominee.name || nominee.fullName || "el invitado"}`}
                 placeholder="Razón (opcional)"
                 value={nominee.reason}
                 onChange={(event) => update(nominee.key, { reason: event.target.value })}
@@ -162,7 +197,9 @@ export default function NomineePicker({ value, onChange, min = 0, nominees = [],
         ))}
         {value.length === 0 && (
           <p className="flex flex-1 items-center justify-center rounded-sm border border-dashed border-border/70 px-4 py-8 text-center text-sm text-muted-foreground">
-            Toca a una persona para agregarla, las veces que quieras; aquí podrás ponerle nombre, razón y foto.
+            {single
+              ? "Toca a una persona, o agrega a un invitado; aquí podrás ponerle nombre, razón y foto."
+              : "Toca a una persona para agregarla, las veces que quieras; aquí podrás ponerle nombre, razón y foto."}
           </p>
         )}
       </div>

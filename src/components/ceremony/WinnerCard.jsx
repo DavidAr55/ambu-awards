@@ -11,10 +11,14 @@ async function burst() {
   setTimeout(() => confetti({ particleCount: 50, spread: 100, origin: { y: 0.5 }, colors: GOLD }), 220);
 }
 
-export default function WinnerCard({ category }) {
+// `isAdmin` also tells the organizers when the winner was fixed, and whom the votes chose.
+export default function WinnerCard({ category, isAdmin = false }) {
   const [open, setOpen] = useState(false);
   const [opening, setOpening] = useState(false);
   const top = Math.max(1, ...category.nominees.map((nominee) => nominee.votes));
+  const surprise = category.surpriseWinner;
+  // Someone nobody could vote for: the surprise of the night.
+  const offBallot = surprise && !surprise.on_ballot;
 
   // The flap lifts first; the announcement appears once it is open.
   const reveal = async () => {
@@ -55,11 +59,31 @@ export default function WinnerCard({ category }) {
           >
             <div className="mt-6 text-center">
               <p className="font-display text-xl italic text-primary">
-                {category.tie ? "Hay empate, y el Felix es para…" : "Y el Felix es para…"}
+                {offBallot ? "Sorpresa: el Felix es para…" : category.tie ? "Hay empate, y el Felix es para…" : "Y el Felix es para…"}
               </p>
+              {offBallot && (
+                <motion.div
+                  initial={{ scale: 0.6, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ delay: 0.2, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  className="mt-4 flex justify-center"
+                >
+                  <NomineeAvatar name={surprise.name} photoUrl={surprise.photo_url} className="h-24 w-24 border-2 border-primary text-2xl" />
+                </motion.div>
+              )}
               <p className="mt-3 font-display text-4xl font-medium leading-tight gold-text">
                 {category.winners.length > 0 ? category.winners.join(" y ") : "Nadie: sin votos"}
               </p>
+              {offBallot && (
+                <p className="mt-2 font-display text-lg italic text-foreground/80">
+                  {surprise.reason || "No estaba en la boleta"}
+                </p>
+              )}
+              {isAdmin && surprise && (
+                <p className="mt-3 text-sm text-primary">
+                  Ganador sorpresa · por votos: {category.votedWinners.length ? category.votedWinners.join(" y ") : "nadie"}
+                </p>
+              )}
               <p className="mt-3 text-sm text-muted-foreground">
                 {category.totalVotes} {category.totalVotes === 1 ? "voto" : "votos"} en la categoría
               </p>

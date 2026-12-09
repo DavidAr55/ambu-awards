@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { addNominees } from "@/lib/api-fns";
-import { MIN_NOMINEES } from "@/lib/nominees";
+import { hasUnnamedGuest, MIN_NOMINEES } from "@/lib/nominees";
 import NomineePicker from "@/components/nominee/NomineePicker";
 import FormDialog from "./FormDialog";
 
@@ -52,7 +52,7 @@ export default function AddNomineesDialog({ category, trigger }) {
       onSubmit={submit}
       submitLabel={selected.length > 1 ? `Nominar a ${selected.length} personas` : "Nominar"}
       saving={saving}
-      disabled={uploading || selected.length < min}
+      disabled={uploading || selected.length < min || hasUnnamedGuest(selected)}
       className="sm:max-w-3xl"
     >
       <NomineePicker
