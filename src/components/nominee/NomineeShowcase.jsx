@@ -12,7 +12,8 @@ const ARROW =
   "flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-primary/50 bg-black/60 text-primary transition hover:scale-110 hover:bg-primary hover:text-primary-foreground";
 
 // Full-screen presentation of one nominee; arrows, keyboard and swipe move through the category.
-export default function NomineeShowcase({ category, index, onIndexChange }) {
+// `renderAction(nominee)` replaces the link to the ballot, for pages where one can already vote.
+export default function NomineeShowcase({ category, index, onIndexChange, renderAction }) {
   const open = index !== null;
   const nominees = category.nominees;
   const nominee = open ? nominees[index] : null;
@@ -95,13 +96,17 @@ export default function NomineeShowcase({ category, index, onIndexChange }) {
                 <button type="button" onClick={() => move(-1)} aria-label="Nominado anterior" className={`${ARROW} sm:hidden`}>
                   <ChevronLeft className="h-6 w-6" />
                 </button>
-                <Link
-                  to="/categories/$categoryId"
-                  params={{ categoryId: category.id }}
-                  className="rounded-sm bg-primary px-6 py-3 text-[15px] font-medium text-primary-foreground transition hover:scale-105"
-                >
-                  Votar en esta categoría
-                </Link>
+                {renderAction ? (
+                  renderAction(nominee)
+                ) : (
+                  <Link
+                    to="/categories/$categoryId"
+                    params={{ categoryId: category.id }}
+                    className="rounded-sm bg-primary px-6 py-3 text-[15px] font-medium text-primary-foreground transition hover:scale-105"
+                  >
+                    Votar en esta categoría
+                  </Link>
+                )}
                 <button type="button" onClick={() => move(1)} aria-label="Siguiente nominado" className={`${ARROW} sm:hidden`}>
                   <ChevronRight className="h-6 w-6" />
                 </button>

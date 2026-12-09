@@ -35,7 +35,7 @@ export const POSTER_SHAPE =
   "relative block aspect-[3/4.4] w-full overflow-hidden rounded-b-sm rounded-t-[999px] border border-primary/50 bg-card";
 
 // A poster that leans towards the mouse, with a foil glare under the pointer.
-export default function NomineePoster({ nominee, onOpen }) {
+export default function NomineePoster({ nominee, selected, onOpen }) {
   const still = useReducedMotion();
   const x = useMotionValue(0.5);
   const y = useMotionValue(0.5);
@@ -69,12 +69,24 @@ export default function NomineePoster({ nominee, onOpen }) {
         aria-label={`Ver a ${nominee.name}`}
         className={cn(
           POSTER_SHAPE,
+          selected && "border-2 border-crimson shadow-[0_0_50px_-8px_hsl(var(--crimson))]",
           "poster-frame focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary",
         )}
       >
         <PosterFace name={nominee.name} reason={nominee.reason} photoUrl={nominee.photo_url} />
         <motion.span aria-hidden="true" style={{ background: glare }} className="poster-glare pointer-events-none absolute inset-0" />
         <span aria-hidden="true" className="poster-sweep pointer-events-none absolute inset-0" />
+        {selected && (
+          <motion.span
+            aria-hidden="true"
+            initial={{ scale: 3, opacity: 0, rotate: 10 }}
+            animate={{ scale: 1, opacity: 1, rotate: -12 }}
+            transition={{ type: "spring", stiffness: 320, damping: 16 }}
+            className="pointer-events-none absolute left-1/2 top-[22%] -ml-16 w-32 border-4 border-double border-crimson-foreground bg-crimson py-1 text-center font-display text-2xl text-crimson-foreground"
+          >
+            Tu voto
+          </motion.span>
+        )}
       </motion.button>
     </div>
   );

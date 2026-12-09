@@ -3,8 +3,6 @@ import { cn } from "@/lib/utils";
 const SIZES = {
   sm: "h-8 w-8 rounded-full text-[11px]",
   md: "h-11 w-11 rounded-full text-sm",
-  // Portrait size: an arched frame, like a niche on a stage, with a second thin rule just outside it.
-  lg: "h-36 w-28 rounded-t-full rounded-b-[2px] text-4xl outline outline-1 outline-offset-[4px] outline-primary/30 m-[5px]",
 };
 
 export function initials(name = "") {
