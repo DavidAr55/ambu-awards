@@ -2,9 +2,11 @@ import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Camera, Trash2 } from "lucide-react";
+import { Camera, Crop, Trash2 } from "lucide-react";
 import { getUsers, updateNominee } from "@/lib/api-fns";
+import PhotoCropper from "@/components/nominee/PhotoCropper";
 import PhotoDrop from "@/components/nominee/PhotoDrop";
+import { loadImageUrl } from "@/lib/image-upload";
 import { POSTER_SHAPE, PosterFace } from "@/components/nominee/NomineePoster";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -22,6 +24,7 @@ export default function NomineeDialog({ nominee, trigger }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [adjusting, setAdjusting] = useState(null);
   const [form, setForm] = useState(() => initialForm(nominee));
   const { data } = useQuery({ queryKey: ["users"], queryFn: () => getUsers(), enabled: open });
   const fullName = data?.users.find((user) => user.id === nominee.user_id)?.full_name;
@@ -82,6 +85,15 @@ export default function NomineeDialog({ nominee, trigger }) {
           {form.photoUrl && (
             <button
               type="button"
+              onClick={async () => setAdjusting(await loadImageUrl(form.photoUrl))}
+              className="mt-1 flex w-full items-center justify-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-primary"
+            >
+              <Crop aria-hidden="true" className="h-3.5 w-3.5" /> Ajustar encuadre
+            </button>
+          )}
+          {form.photoUrl && (
+            <button
+              type="button"
               onClick={() => set("photoUrl", "")}
               className="mt-1 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-destructive"
             >
@@ -127,6 +139,16 @@ export default function NomineeDialog({ nominee, trigger }) {
           </Field>
         </div>
       </div>
+      {adjusting && (
+        <PhotoCropper
+          image={adjusting}
+          onCancel={() => setAdjusting(null)}
+          onConfirm={(photoUrl) => {
+            set("photoUrl", photoUrl);
+            setAdjusting(null);
+          }}
+        />
+      )}
     </FormDialog>
   );
 }
