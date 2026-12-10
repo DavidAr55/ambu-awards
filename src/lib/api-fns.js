@@ -145,6 +145,10 @@ export const setCategorySong = validated(
     }),
 );
 
+export const renameCategorySong = validated(z.object({ categoryId: id, title: z.string().trim().min(1).max(120) }), (data) =>
+  api(`/admin/categories/${data.categoryId}/song`, { method: "PATCH", body: { title: data.title } }),
+);
+
 export const deleteCategorySong = validated(z.object({ categoryId: id }), (data) =>
   api(`/admin/categories/${data.categoryId}/song`, { method: "DELETE" }),
 );

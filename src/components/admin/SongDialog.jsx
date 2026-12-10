@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Loader2, Music, Pause, Play, Upload } from "lucide-react";
-import { setCategorySong } from "@/lib/api-fns";
+import { renameCategorySong, setCategorySong } from "@/lib/api-fns";
 import { MAX_CLIP, MIN_CLIP, audioContext, decodeAudioFile, encodeClip, formatTime, peaks, songUrl } from "@/lib/song";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
@@ -13,8 +13,18 @@ const DEFAULT_CLIP = 30;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
+// A title from the file name, without the extension or a YouTube id like "[90jjYfdEsQY]".
+const titleFrom = (fileName) =>
+  fileName
+    .replace(/\.[^.]+$/, "")
+    .replace(/\s*\[[\w-]{11}\]\s*$/, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);
+
 // Uploads an audio file and picks the stretch of it that plays in the category: drag the gold window over
 // the waveform, stretch it by its edges and listen before saving. Only that clip is uploaded.
+// A saved song can also just be renamed, without uploading anything.
 export default function SongDialog({ category, trigger }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -24,10 +34,12 @@ export default function SongDialog({ category, trigger }) {
   const [fade, setFade] = useState(true);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const savedTitle = category.song?.title ?? "";
+  const renaming = !buffer && Boolean(category.song);
 
   const reset = () => {
     setBuffer(null);
-    setTitle("");
+    setTitle(savedTitle);
     setFade(true);
   };
 
@@ -37,7 +49,7 @@ export default function SongDialog({ category, trigger }) {
     try {
       const decoded = await decodeAudioFile(file);
       setBuffer(decoded);
-      setTitle(file.name.replace(/\.[^.]+$/, "").slice(0, 120));
+      setTitle(titleFrom(file.name));
       setClip({ start: 0, end: Math.min(DEFAULT_CLIP, decoded.duration) });
     } catch (error) {
       toast.error(error.message);
@@ -50,9 +62,14 @@ export default function SongDialog({ category, trigger }) {
     event.preventDefault();
     setSaving(true);
     try {
-      const audio = await encodeClip(buffer, clip.start, clip.end, { fade });
-      await setCategorySong({ data: { categoryId: category.id, title: title.trim(), duration: clip.end - clip.start, audio } });
-      toast.success("Canción guardada");
+      if (renaming) {
+        await renameCategorySong({ data: { categoryId: category.id, title: title.trim() } });
+        toast.success("Nombre de la canción guardado");
+      } else {
+        const audio = await encodeClip(buffer, clip.start, clip.end, { fade });
+        await setCategorySong({ data: { categoryId: category.id, title: title.trim(), duration: clip.end - clip.start, audio } });
+        toast.success("Canción guardada");
+      }
       setOpen(false);
       reset();
       router.invalidate();
@@ -67,27 +84,29 @@ export default function SongDialog({ category, trigger }) {
     <FormDialog
       open={open}
       onOpenChange={(next) => {
-        if (!next) reset();
+        reset();
         setOpen(next);
       }}
       trigger={trigger}
       title="Canción de la categoría"
       description={`Suena al votar en «${category.title}» y al abrir su sobre en la ceremonia.`}
       onSubmit={submit}
-      submitLabel={saving ? "Preparando el clip…" : "Guardar clip"}
+      submitLabel={renaming ? "Guardar nombre" : saving ? "Preparando el clip…" : "Guardar clip"}
       saving={saving}
-      disabled={!buffer || !title.trim()}
+      disabled={!title.trim() || (renaming ? title.trim() === savedTitle : !buffer)}
       className="sm:max-w-2xl"
     >
       <div className="space-y-5">
         {category.song && !buffer && (
           <div className="rounded-sm border border-primary/30 bg-background/40 p-3">
             <p className="mb-2 flex items-center gap-2 text-sm text-foreground">
-              <Music aria-hidden="true" className="h-4 w-4 text-primary" /> Ahora suena: {category.song.title} · {formatTime(category.song.duration)}
+              <Music aria-hidden="true" className="h-4 w-4 text-primary" /> Ahora suena: {savedTitle} · {formatTime(category.song.duration)}
             </p>
             <audio controls preload="none" src={songUrl(category)} className="w-full" />
           </div>
         )}
+
+        {renaming && <TitleField title={title} onChange={setTitle} />}
 
         <label
           htmlFor="song-file"
@@ -121,13 +140,19 @@ export default function SongDialog({ category, trigger }) {
               Entrada y salida suaves (fundido de 1 s y 2 s)
             </label>
 
-            <Field id="song-title" label="Nombre de la canción" value={title} max={120}>
-              <Input id="song-title" value={title} maxLength={120} onChange={(event) => setTitle(event.target.value)} />
-            </Field>
+            <TitleField title={title} onChange={setTitle} />
           </>
         )}
       </div>
     </FormDialog>
+  );
+}
+
+function TitleField({ title, onChange }) {
+  return (
+    <Field id="song-title" label="Nombre de la canción" value={title} max={120}>
+      <Input id="song-title" value={title} maxLength={120} onChange={(event) => onChange(event.target.value)} />
+    </Field>
   );
 }
 
