@@ -45,6 +45,8 @@ export const getResults = () => api("/results");
 
 export const getUsers = () => api("/admin/users");
 
+export const getVoters = () => api("/admin/voters");
+
 // ---------------------------------------------------------------- Voting
 
 // The API answers `[]` instead of `{}` when there are no votes.
