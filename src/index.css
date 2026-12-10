@@ -240,3 +240,12 @@
     transition: none !important;
   }
 }
+
+/* Ceremony: the light pouring out of each envelope. */
+@layer components {
+  .sunburst {
+    background-image: repeating-conic-gradient(from 0deg, hsl(var(--primary) / 0.16) 0deg 3deg, transparent 3deg 12deg);
+    -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 65%);
+    mask-image: radial-gradient(circle, #000 0%, transparent 65%);
+  }
+}

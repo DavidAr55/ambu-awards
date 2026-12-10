@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getResults } from "@/lib/api-fns";
 import PageHeader from "@/components/site/PageHeader";
 import SealedState from "@/components/ceremony/SealedState";
-import WinnerCard from "@/components/ceremony/WinnerCard";
+import CeremonyStage from "@/components/ceremony/CeremonyStage";
 
 export const Route = createFileRoute("/_site/ceremony")({
   head: () => ({
@@ -26,7 +26,7 @@ function CeremonyPage() {
         subtitle={
           results.locked
             ? "Los resultados están bajo llave hasta que llegue la gala."
-            : "Los sobres ya se abrieron. Aquí están los nombres que las PUTAs decidieron."
+            : "Cada categoría es un sobre sellado. Ábrelos uno por uno y descubre a quién eligieron las PUTAs."
         }
       />
 
@@ -37,16 +37,15 @@ function CeremonyPage() {
           voters={results.voters}
         />
       ) : (
-        <div className="mx-auto max-w-5xl px-6 py-14 md:py-16">
-          {results.isAdmin && !results.revealed && results.mode !== "live" && (
-            <p className="mb-8 border border-primary/30 bg-primary/5 px-4 py-3 text-center font-display text-lg italic text-primary">
-              Vista de organización: las demás personas todavía no ven estos resultados.
-            </p>
-          )}
-          <div className="grid gap-5 md:grid-cols-2">
-            {results.categories.map((category) => (
-              <WinnerCard key={category.id} category={category} isAdmin={results.isAdmin} />
-            ))}
+        // The light around each envelope spills past the column; the page only clips it at the screen edge.
+        <div className="overflow-x-clip">
+          <div className="mx-auto max-w-5xl px-6 py-14 md:py-16">
+            {results.isAdmin && !results.revealed && results.mode !== "live" && (
+              <p className="mb-8 border border-primary/30 bg-primary/5 px-4 py-3 text-center font-display text-lg italic text-primary">
+                Vista de organización: las demás personas todavía no ven estos resultados.
+              </p>
+            )}
+            <CeremonyStage categories={results.categories} isAdmin={results.isAdmin} />
           </div>
         </div>
       )}
