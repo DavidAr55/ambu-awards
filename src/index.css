@@ -225,6 +225,11 @@
   to { rotate: 1turn; }
 }
 
+@keyframes spotlight-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .searchlight,
   .showcase-rays {

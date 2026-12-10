@@ -45,7 +45,7 @@ function HomePage() {
         ]}
       />
       <Marquee items={categories.map((category) => category.title)} />
-      <CategoriesPreview categories={categories.slice(0, 4)} />
+      <CategoriesPreview categories={categories} />
       <HowItWorks />
       <ClosingBand />
     </>
