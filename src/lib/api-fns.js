@@ -135,6 +135,20 @@ export const clearSurpriseWinner = validated(z.object({ categoryId: id }), (data
   api(`/admin/categories/${data.categoryId}/surprise-winner`, { method: "DELETE" }),
 );
 
+// The clip that plays in a category, already cut and encoded by the browser (see lib/song.js).
+export const setCategorySong = validated(
+  z.object({ categoryId: id, title: z.string().trim().min(1).max(120), duration: z.number().min(1).max(61), audio: z.string() }),
+  (data) =>
+    api(`/admin/categories/${data.categoryId}/song`, {
+      method: "PUT",
+      body: { title: data.title, duration: data.duration, audio: data.audio },
+    }),
+);
+
+export const deleteCategorySong = validated(z.object({ categoryId: id }), (data) =>
+  api(`/admin/categories/${data.categoryId}/song`, { method: "DELETE" }),
+);
+
 export const deleteNominee = validated(z.object({ id }), (data) => remove("nominees", data.id));
 
 export const resetVotes = () => api("/admin/votes", { method: "DELETE" });

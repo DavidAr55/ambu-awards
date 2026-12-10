@@ -1,7 +1,7 @@
 import { clearToken, getToken } from "@/lib/session";
 
 // HTTP client for the Laravel API. In development "/api" is proxied by Vite (see vite.config.js).
-const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "https://awards.dpdns.org/api" : "/api")).replace(/\/$/, "");
+export const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "https://awards.dpdns.org/api" : "/api")).replace(/\/$/, "");
 
 const FALLBACK_MESSAGES = {
   401: "Tu sesión expiró, vuelve a entrar",

@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { ChevronDown, Crown, GripVertical, Pencil, Plus, Trash2, UserPlus } from "lucide-react";
-import { deleteCategory as deleteCategoryFn, deleteNominee as deleteNomineeFn } from "@/lib/api-fns";
+import { ChevronDown, Crown, GripVertical, Music, Pencil, Plus, Trash2, UserPlus } from "lucide-react";
+import { deleteCategory as deleteCategoryFn, deleteCategorySong, deleteNominee as deleteNomineeFn } from "@/lib/api-fns";
+import { formatTime } from "@/lib/song";
 import { Button } from "@/components/ui/button";
 import { POSTER_SHAPE, PosterFace } from "@/components/nominee/NomineePoster";
 import { cn } from "@/lib/utils";
@@ -11,6 +12,7 @@ import CategoryDialog from "./CategoryDialog";
 import NomineeDialog from "./NomineeDialog";
 import AddNomineesDialog from "./AddNomineesDialog";
 import SurpriseWinnerDialog from "./SurpriseWinnerDialog";
+import SongDialog from "./SongDialog";
 import NomineeAvatar from "@/components/nominee/NomineeAvatar";
 import ConfirmDelete from "./ConfirmDelete";
 
@@ -27,6 +29,16 @@ export default function CategoryRow({ category, order, handle }) {
       router.invalidate();
     } catch (error) {
       toast.error(error?.message || "No se pudo eliminar la categoría");
+    }
+  };
+
+  const deleteSong = async () => {
+    try {
+      await deleteCategorySong({ data: { categoryId: category.id } });
+      toast.success("Canción quitada");
+      router.invalidate();
+    } catch (error) {
+      toast.error(error?.message || "No se pudo quitar la canción");
     }
   };
 
@@ -70,6 +82,11 @@ export default function CategoryRow({ category, order, handle }) {
               {surprise && (
                 <span className="ml-2 inline-flex items-center gap-1 text-primary">
                   <Crown aria-hidden="true" className="h-3.5 w-3.5" /> Ganador sorpresa
+                </span>
+              )}
+              {category.song && (
+                <span className="ml-2 inline-flex items-center gap-1 text-primary">
+                  <Music aria-hidden="true" className="h-3.5 w-3.5" /> Con canción
                 </span>
               )}
             </span>
@@ -182,6 +199,33 @@ export default function CategoryRow({ category, order, handle }) {
                 </Button>
               }
             />
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-sm border border-dashed border-primary/30 px-3 py-2.5">
+            <Music aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
+            {category.song ? (
+              <span className="min-w-0 flex-1 text-sm text-foreground">
+                <span className="block truncate">{category.song.title}</span>
+                <span className="block text-xs text-muted-foreground">Clip de {formatTime(category.song.duration)} · suena al votar y al abrir el sobre</span>
+              </span>
+            ) : (
+              <span className="min-w-0 flex-1 text-sm text-muted-foreground">Sin canción: la categoría suena solo con los efectos.</span>
+            )}
+            <SongDialog
+              category={category}
+              trigger={
+                <Button variant="ghost" size="sm">
+                  {category.song ? "Cambiar" : "Agregar canción"}
+                </Button>
+              }
+            />
+            {category.song && (
+              <ConfirmDelete title="¿Quitar la canción?" description="La categoría se queda sin música." onConfirm={deleteSong}>
+                <Button variant="ghost" size="icon" aria-label="Quitar la canción">
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
+              </ConfirmDelete>
+            )}
           </div>
 
           <div className="mt-4">
